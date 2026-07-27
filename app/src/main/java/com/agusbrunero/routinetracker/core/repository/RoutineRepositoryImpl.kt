@@ -1,0 +1,68 @@
+package com.agusbrunero.routinetracker.core.repository
+
+import com.agusbrunero.routinetracker.core.database.dao.RoutineDao
+import com.agusbrunero.routinetracker.core.database.entity.toEntity
+import com.agusbrunero.routinetracker.core.database.entity.toExternalModel
+import com.agusbrunero.routinetracker.core.model.Routine
+import com.agusbrunero.routinetracker.core.util.IoDispatcher
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class RoutineRepositoryImpl @Inject constructor(
+    private val routineDao: RoutineDao,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher
+) : RoutineRepository {
+
+    override fun getActiveRoutines(): Flow<List<Routine>> {
+        return routineDao.getActiveRoutines().map { entities ->
+            entities.map { it.toExternalModel() }
+        }
+    }
+
+    override fun getArchivedRoutines(): Flow<List<Routine>> {
+        return routineDao.getArchivedRoutines().map { entities ->
+            entities.map { it.toExternalModel() }
+        }
+    }
+
+    override fun getRoutineById(id: Long): Flow<Routine?> {
+        return routineDao.getRoutineById(id).map { entity ->
+            entity?.toExternalModel()
+        }
+    }
+
+    override suspend fun getRoutineByIdOneShot(id: Long): Routine? {
+        return withContext(ioDispatcher) {
+            routineDao.getRoutineByIdOneShot(id)?.toExternalModel()
+        }
+    }
+
+    override suspend fun getAllActiveRoutinesOneShot(): List<Routine> {
+        return withContext(ioDispatcher) {
+            routineDao.getAllActiveRoutinesOneShot().map { it.toExternalModel() }
+        }
+    }
+
+    override suspend fun upsertRoutine(routine: Routine): Long {
+        return withContext(ioDispatcher) {
+            routineDao.upsertRoutine(routine.toEntity())
+        }
+    }
+
+    override suspend fun archiveRoutine(id: Long) {
+        withContext(ioDispatcher) {
+            routineDao.archiveRoutine(id)
+        }
+    }
+
+    override suspend fun deleteRoutine(id: Long) {
+        withContext(ioDispatcher) {
+            routineDao.deleteRoutine(id)
+        }
+    }
+}
