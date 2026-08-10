@@ -8,6 +8,7 @@ import com.agusbrunero.routinetracker.core.model.Routine
 import com.agusbrunero.routinetracker.core.model.ValueType
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.MonthDay
 
 @Entity(tableName = "routines")
 data class RoutineEntity(
@@ -31,6 +32,8 @@ data class RoutineEntity(
     val recurrenceInterval: Int,
     @ColumnInfo(name = "day_of_month")
     val dayOfMonth: Int?,
+    @ColumnInfo(name = "day_of_year")
+    val dayOfYear: MonthDay?,
     @ColumnInfo(name = "start_date")
     val startDate: LocalDate,
     @ColumnInfo(name = "end_date")
@@ -56,6 +59,7 @@ fun RoutineEntity.toExternalModel(): Routine = Routine(
     daysOfWeekBitmask = daysOfWeekBitmask,
     recurrenceInterval = recurrenceInterval,
     dayOfMonth = dayOfMonth,
+    dayOfYear = dayOfYear,
     startDate = startDate,
     endDate = endDate,
     carryOverEnabled = carryOverEnabled,
@@ -75,6 +79,7 @@ fun Routine.toEntity(): RoutineEntity = RoutineEntity(
     daysOfWeekBitmask = daysOfWeekBitmask,
     recurrenceInterval = recurrenceInterval,
     dayOfMonth = dayOfMonth,
+    dayOfYear = dayOfYear,
     startDate = startDate,
     endDate = endDate,
     carryOverEnabled = carryOverEnabled,

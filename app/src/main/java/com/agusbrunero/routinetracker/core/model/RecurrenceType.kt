@@ -1,9 +1,9 @@
 package com.agusbrunero.routinetracker.core.model
 
 enum class RecurrenceType {
-    DAILY_CUSTOM,
-    WEEKLY_CUSTOM,
+    DAYS_OF_WEEK,
     MONTHLY,
     YEARLY,
-    ONE_TIME
+    ONE_TIME,
+    EVERY_N_DAYS
 }

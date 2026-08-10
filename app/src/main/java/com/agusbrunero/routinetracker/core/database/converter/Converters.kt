@@ -6,6 +6,7 @@ import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.ValueType
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.MonthDay
 import java.time.format.DateTimeFormatter
 
 class Converters {
@@ -24,6 +25,12 @@ class Converters {
 
     @TypeConverter
     fun toLocalTime(value: String?): LocalTime? = value?.let { LocalTime.parse(it, timeFormatter) }
+
+    @TypeConverter
+    fun fromMonthDay(monthDay: MonthDay?): String? = monthDay?.toString()
+
+    @TypeConverter
+    fun toMonthDay(value: String?): MonthDay? = value?.let { MonthDay.parse(it) }
 
     @TypeConverter
     fun fromValueType(valueType: ValueType?): String? = valueType?.name

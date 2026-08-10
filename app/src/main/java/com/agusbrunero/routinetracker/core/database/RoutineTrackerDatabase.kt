@@ -14,7 +14,7 @@ import com.agusbrunero.routinetracker.core.database.entity.RoutineEntity
         RoutineEntity::class,
         RoutineCompletionEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

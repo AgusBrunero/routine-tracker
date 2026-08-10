@@ -1,3 +1,94 @@
 <resources>
     <string name="app_name">Routine Tracker</string>
+
+    <!-- Routine List Screen -->
+    <string name="routine_list_title">Routines</string>
+    <string name="tab_active">Active</string>
+    <string name="tab_archived">Archived</string>
+    <string name="empty_active_routines">No active routines yet.\nTap + to create your first routine!</string>
+    <string name="empty_archived_routines">No archived routines.</string>
+    <string name="add_routine_content_description">Create Routine</string>
+    <string name="delete_routine_dialog_title">Delete Routine</string>
+    <string name="delete_routine_dialog_message">Are you sure you want to delete \"%1$s\"? This action cannot be undone.</string>
+    <string name="routine_archived_message">Routine archived</string>
+    <string name="routine_unarchived_message">Routine restored</string>
+    <string name="routine_deleted_message">Routine deleted</string>
+    <string name="routine_saved_message">Routine saved successfully</string>
+
+    <!-- Routine Actions -->
+    <string name="action_edit">Edit</string>
+    <string name="action_archive">Archive</string>
+    <string name="action_unarchive">Restore</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+
+    <!-- Routine Editor Screen -->
+    <string name="editor_title_new">New Routine</string>
+    <string name="editor_title_edit">Edit Routine</string>
+    <string name="label_title">Title</string>
+    <string name="label_description">Description (optional)</string>
+    <string name="label_value_type">Value Type</string>
+    <string name="label_target_value">Target Value</string>
+    <string name="label_unit">Unit</string>
+    <string name="label_recurrence_type">Recurrence</string>
+    <string name="label_days_of_week">Select days of the week</string>
+    <string name="label_day_of_month">Select day</string>
+    <string name="label_day_of_year_month">Month</string>
+    <string name="label_day_of_year_day">Day</string>
+    <string name="label_every_n_days">Every N days (1-365)</string>
+    <string name="label_start_date">Start Date / Date</string>
+    <string name="label_carry_over">Carry Over Uncompleted Tasks</string>
+    <string name="label_carry_over_summary">Rollover incomplete tasks to the next day\'s agenda</string>
+    <string name="label_reminder_time">Reminder Time</string>
+    <string name="label_no_reminder">No reminder set</string>
+    <string name="label_select_time">Select Time</string>
+    <string name="label_clear_time">Clear Time</string>
+
+    <!-- Errors -->
+    <string name="error_title_empty">Title cannot be blank</string>
+    <string name="error_target_invalid">Please enter a valid positive number for target value</string>
+    <string name="error_day_of_month_invalid">Day of month must be between 1 and 31</string>
+    <string name="error_days_of_week_empty">Select at least one day of the week</string>
+    <string name="error_every_n_days_invalid">Number of days must be between 1 and 365</string>
+
+    <!-- Value Types -->
+    <string name="value_type_checkbox">Checkbox</string>
+    <string name="value_type_numeric">Numeric</string>
+    <string name="value_type_rating">Rating</string>
+
+    <!-- Recurrence Types -->
+    <string name="recurrence_days_of_week">Days of the week</string>
+    <string name="recurrence_monthly">Day of the month</string>
+    <string name="recurrence_yearly">Day of the year</string>
+    <string name="recurrence_one_time">One-time</string>
+    <string name="recurrence_every_n_days">Every N days</string>
+
+    <!-- Days of Week short -->
+    <string name="day_mon">Mon</string>
+    <string name="day_tue">Tue</string>
+    <string name="day_wed">Wed</string>
+    <string name="day_thu">Thu</string>
+    <string name="day_fri">Fri</string>
+    <string name="day_sat">Sat</string>
+    <string name="day_sun">Sun</string>
+
+    <!-- Months -->
+    <string name="month_1">January</string>
+    <string name="month_2">February</string>
+    <string name="month_3">March</string>
+    <string name="month_4">April</string>
+    <string name="month_5">May</string>
+    <string name="month_6">June</string>
+    <string name="month_7">July</string>
+    <string name="month_8">August</string>
+    <string name="month_9">September</string>
+    <string name="month_10">October</string>
+    <string name="month_11">November</string>
+    <string name="month_12">December</string>
+
+    <!-- Badges / Information labels -->
+    <string name="badge_carry_over">Carry Over</string>
+    <string name="badge_reminder">Reminder: %1$s</string>
 </resources>

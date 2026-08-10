@@ -21,7 +21,7 @@ class CarryOverEngineTest {
             id = 1,
             title = "Read 10 pages",
             valueType = ValueType.NUMERIC,
-            recurrenceType = RecurrenceType.DAILY_CUSTOM,
+            recurrenceType = RecurrenceType.DAYS_OF_WEEK,
             daysOfWeekBitmask = 127, // All days
             startDate = startDate,
             carryOverEnabled = true
@@ -57,7 +57,7 @@ class CarryOverEngineTest {
             id = 1,
             title = "Read 10 pages",
             valueType = ValueType.NUMERIC,
-            recurrenceType = RecurrenceType.DAILY_CUSTOM,
+            recurrenceType = RecurrenceType.DAYS_OF_WEEK,
             daysOfWeekBitmask = 127,
             startDate = yesterday,
             carryOverEnabled = true
@@ -92,7 +92,7 @@ class CarryOverEngineTest {
             id = 2,
             title = "Meditate",
             valueType = ValueType.CHECKBOX,
-            recurrenceType = RecurrenceType.DAILY_CUSTOM,
+            recurrenceType = RecurrenceType.DAYS_OF_WEEK,
             daysOfWeekBitmask = 127,
             startDate = yesterday,
             carryOverEnabled = false

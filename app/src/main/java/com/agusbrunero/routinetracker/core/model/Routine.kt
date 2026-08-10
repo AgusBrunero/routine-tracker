@@ -2,6 +2,7 @@ package com.agusbrunero.routinetracker.core.model
 
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.MonthDay
 
 data class Routine(
     val id: Long = 0,
@@ -14,6 +15,7 @@ data class Routine(
     val daysOfWeekBitmask: Int = 127, // Default: all days Mon(1) .. Sun(64) -> 127
     val recurrenceInterval: Int = 1,
     val dayOfMonth: Int? = null,
+    val dayOfYear: MonthDay? = null,
     val startDate: LocalDate = LocalDate.now(),
     val endDate: LocalDate? = null,
     val carryOverEnabled: Boolean = false,

@@ -16,32 +16,27 @@ object RecurrenceEvaluator {
         if (routine.isArchived) return false
 
         return when (routine.recurrenceType) {
-            RecurrenceType.DAILY_CUSTOM -> {
+            RecurrenceType.DAYS_OF_WEEK -> {
                 isDayOfWeekMatch(routine.daysOfWeekBitmask, targetDate)
-            }
-            RecurrenceType.WEEKLY_CUSTOM -> {
-                if (!isDayOfWeekMatch(routine.daysOfWeekBitmask, targetDate)) return false
-                val weeksDiff = ChronoUnit.WEEKS.between(routine.startDate, targetDate)
-                weeksDiff >= 0 && weeksDiff % routine.recurrenceInterval == 0L
             }
             RecurrenceType.MONTHLY -> {
                 val targetDay = routine.dayOfMonth ?: routine.startDate.dayOfMonth
                 val lengthOfMonth = targetDate.lengthOfMonth()
                 val effectiveDay = if (targetDay > lengthOfMonth) lengthOfMonth else targetDay
-                
-                if (targetDate.dayOfMonth != effectiveDay) return false
-                val monthsDiff = ChronoUnit.MONTHS.between(routine.startDate.withDayOfMonth(1), targetDate.withDayOfMonth(1))
-                monthsDiff >= 0 && monthsDiff % routine.recurrenceInterval == 0L
+                targetDate.dayOfMonth == effectiveDay
             }
             RecurrenceType.YEARLY -> {
-                val isMonthDayMatch = targetDate.month == routine.startDate.month &&
-                        targetDate.dayOfMonth == routine.startDate.dayOfMonth
-                if (!isMonthDayMatch) return false
-                val yearsDiff = ChronoUnit.YEARS.between(routine.startDate.withDayOfYear(1), targetDate.withDayOfYear(1))
-                yearsDiff >= 0 && yearsDiff % routine.recurrenceInterval == 0L
+                val targetMonth = routine.dayOfYear?.month ?: routine.startDate.month
+                val targetDay = routine.dayOfYear?.dayOfMonth ?: routine.startDate.dayOfMonth
+                targetDate.month == targetMonth && targetDate.dayOfMonth == targetDay
             }
             RecurrenceType.ONE_TIME -> {
                 targetDate == routine.startDate
+            }
+            RecurrenceType.EVERY_N_DAYS -> {
+                val daysDiff = ChronoUnit.DAYS.between(routine.startDate, targetDate)
+                val interval = routine.recurrenceInterval.coerceAtLeast(1)
+                daysDiff >= 0 && daysDiff % interval == 0L
             }
         }
     }

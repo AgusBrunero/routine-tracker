@@ -7,18 +7,19 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.time.MonthDay
 
 class RecurrenceEvaluatorTest {
 
     @Test
-    fun dailyCustom_matchesSelectedDaysOfWeek() {
+    fun daysOfWeek_matchesSelectedDaysOfWeek() {
         // Mon(1) + Wed(4) + Fri(16) = 21 bitmask
         val bitmask = 1 or 4 or 16
         val routine = Routine(
             id = 1,
             title = "Gym",
             valueType = ValueType.CHECKBOX,
-            recurrenceType = RecurrenceType.DAILY_CUSTOM,
+            recurrenceType = RecurrenceType.DAYS_OF_WEEK,
             daysOfWeekBitmask = bitmask,
             startDate = LocalDate.of(2026, 1, 1) // Thursday
         )
@@ -31,27 +32,6 @@ class RecurrenceEvaluatorTest {
         assertTrue(RecurrenceEvaluator.isRoutineDueOnDate(routine, LocalDate.of(2026, 1, 7)))
         // 2026-01-09 is Friday -> Should be true
         assertTrue(RecurrenceEvaluator.isRoutineDueOnDate(routine, LocalDate.of(2026, 1, 9)))
-    }
-
-    @Test
-    fun weeklyCustom_matchesIntervalAndSelectedDay() {
-        // Sunday (64)
-        val routine = Routine(
-            id = 2,
-            title = "Weekly Review",
-            valueType = ValueType.CHECKBOX,
-            recurrenceType = RecurrenceType.WEEKLY_CUSTOM,
-            daysOfWeekBitmask = 64,
-            recurrenceInterval = 2, // Every 2 weeks
-            startDate = LocalDate.of(2026, 1, 4) // Sunday
-        )
-
-        // Week 0 Sunday (2026-01-04) -> true
-        assertTrue(RecurrenceEvaluator.isRoutineDueOnDate(routine, LocalDate.of(2026, 1, 4)))
-        // Week 1 Sunday (2026-01-11) -> false (every 2 weeks)
-        assertFalse(RecurrenceEvaluator.isRoutineDueOnDate(routine, LocalDate.of(2026, 1, 11)))
-        // Week 2 Sunday (2026-01-18) -> true
-        assertTrue(RecurrenceEvaluator.isRoutineDueOnDate(routine, LocalDate.of(2026, 1, 18)))
     }
 
     @Test
@@ -90,10 +70,26 @@ class RecurrenceEvaluatorTest {
     }
 
     @Test
+    fun yearly_matchesDayOfYear() {
+        val routine = Routine(
+            id = 5,
+            title = "Birthday",
+            valueType = ValueType.CHECKBOX,
+            recurrenceType = RecurrenceType.YEARLY,
+            dayOfYear = MonthDay.of(8, 15),
+            startDate = LocalDate.of(2026, 1, 1)
+        )
+
+        assertTrue(RecurrenceEvaluator.isRoutineDueOnDate(routine, LocalDate.of(2026, 8, 15)))
+        assertFalse(RecurrenceEvaluator.isRoutineDueOnDate(routine, LocalDate.of(2026, 8, 16)))
+        assertTrue(RecurrenceEvaluator.isRoutineDueOnDate(routine, LocalDate.of(2027, 8, 15)))
+    }
+
+    @Test
     fun oneTime_matchesOnlyStartDate() {
         val startDate = LocalDate.of(2026, 5, 10)
         val routine = Routine(
-            id = 5,
+            id = 6,
             title = "Dentist Appointment",
             valueType = ValueType.CHECKBOX,
             recurrenceType = RecurrenceType.ONE_TIME,
@@ -106,12 +102,34 @@ class RecurrenceEvaluatorTest {
     }
 
     @Test
+    fun everyNDays_matchesIntervalFromStartDate() {
+        val startDate = LocalDate.of(2026, 1, 1)
+        val routine = Routine(
+            id = 7,
+            title = "Water Plants",
+            valueType = ValueType.CHECKBOX,
+            recurrenceType = RecurrenceType.EVERY_N_DAYS,
+            recurrenceInterval = 3,
+            startDate = startDate
+        )
+
+        // Day 0 (Jan 1) -> true
+        assertTrue(RecurrenceEvaluator.isRoutineDueOnDate(routine, LocalDate.of(2026, 1, 1)))
+        // Day 1 (Jan 2) -> false
+        assertFalse(RecurrenceEvaluator.isRoutineDueOnDate(routine, LocalDate.of(2026, 1, 2)))
+        // Day 2 (Jan 3) -> false
+        assertFalse(RecurrenceEvaluator.isRoutineDueOnDate(routine, LocalDate.of(2026, 1, 3)))
+        // Day 3 (Jan 4) -> true
+        assertTrue(RecurrenceEvaluator.isRoutineDueOnDate(routine, LocalDate.of(2026, 1, 4)))
+    }
+
+    @Test
     fun dateOutsideStartAndEndRange_returnsFalse() {
         val routine = Routine(
-            id = 6,
+            id = 8,
             title = "Summer Habit",
             valueType = ValueType.CHECKBOX,
-            recurrenceType = RecurrenceType.DAILY_CUSTOM,
+            recurrenceType = RecurrenceType.DAYS_OF_WEEK,
             daysOfWeekBitmask = 127,
             startDate = LocalDate.of(2026, 6, 1),
             endDate = LocalDate.of(2026, 8, 31)

@@ -4,7 +4,6 @@ import com.agusbrunero.routinetracker.core.database.dao.RoutineDao
 import com.agusbrunero.routinetracker.core.database.entity.RoutineEntity
 import com.agusbrunero.routinetracker.core.database.entity.toExternalModel
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
-import com.agusbrunero.routinetracker.core.model.Routine
 import com.agusbrunero.routinetracker.core.model.ValueType
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -31,10 +30,11 @@ class RoutineRepositoryImplTest {
         valueType = ValueType.NUMERIC,
         targetValue = 5.0f,
         unit = "km",
-        recurrenceType = RecurrenceType.DAILY_CUSTOM,
+        recurrenceType = RecurrenceType.DAYS_OF_WEEK,
         daysOfWeekBitmask = 127,
         recurrenceInterval = 1,
         dayOfMonth = null,
+        dayOfYear = null,
         startDate = LocalDate.of(2026, 1, 1),
         endDate = null,
         carryOverEnabled = true,
