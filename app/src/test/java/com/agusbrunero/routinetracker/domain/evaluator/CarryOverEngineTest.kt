@@ -13,6 +13,35 @@ import java.time.LocalDate
 class CarryOverEngineTest {
 
     @Test
+    fun carryOverWindowIncludesDayThirtyButNotDayThirtyOne() {
+        val today = LocalDate.of(2026, 9, 10)
+        val routine = Routine(id = 1, title = "Once", valueType = ValueType.CHECKBOX,
+            recurrenceType = RecurrenceType.ONE_TIME, startDate = today.minusDays(30), carryOverEnabled = true)
+        assertEquals(1, CarryOverEngine.evaluateAgendaForDate(today, listOf(routine), emptyList()).size)
+        assertTrue(CarryOverEngine.evaluateAgendaForDate(today.plusDays(1), listOf(routine), emptyList()).isEmpty())
+    }
+
+    @Test
+    fun completingLatestOverdueOccurrenceRevealsOlderPendingOccurrence() {
+        val today = LocalDate.of(2026, 9, 10)
+        val routine = Routine(id = 1, title = "Daily", valueType = ValueType.CHECKBOX,
+            recurrenceType = RecurrenceType.DAYS_OF_WEEK, startDate = today.minusDays(3), carryOverEnabled = true)
+        val completedYesterday = RoutineCompletion(routineId = 1, date = today.minusDays(1), isCompleted = true)
+        val agenda = CarryOverEngine.evaluateAgendaForDate(today, listOf(routine), listOf(completedYesterday))
+        assertEquals(today.minusDays(2), agenda.single { it.isCarriedOver }.originalDate)
+        assertFalse(agenda.single { !it.isCarriedOver }.isCompleted)
+    }
+
+    @Test
+    fun archivedRoutinesNeverAppearEvenWithPendingHistory() {
+        val today = LocalDate.of(2026, 9, 10)
+        val routine = Routine(id = 1, title = "Archived", valueType = ValueType.CHECKBOX,
+            recurrenceType = RecurrenceType.DAYS_OF_WEEK, startDate = today.minusDays(3),
+            carryOverEnabled = true, isArchived = true)
+        assertTrue(CarryOverEngine.evaluateAgendaForDate(today, listOf(routine), emptyList()).isEmpty())
+    }
+
+    @Test
     fun evaluateAgenda_carriesOverUncompletedTaskFromPreviousDay() {
         val startDate = LocalDate.of(2026, 1, 1) // Thursday
         val today = LocalDate.of(2026, 1, 2)     // Friday

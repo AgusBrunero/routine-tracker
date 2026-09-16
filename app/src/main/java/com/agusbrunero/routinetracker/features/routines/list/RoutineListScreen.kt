@@ -113,7 +113,7 @@ fun RoutineListContent(
             TopAppBar(
                 title = { Text(stringResource(R.string.routine_list_title)) },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = MaterialTheme.colorScheme.background,
                     titleContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )

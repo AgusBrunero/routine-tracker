@@ -510,7 +510,7 @@ fun RoutineEditorContent(
 
                 // 4) ONE_TIME UI
                 if (uiState.recurrenceType == RecurrenceType.ONE_TIME) {
-                    val formattedDate = uiState.startDate.format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
+                    val formattedDate = uiState.startDate.format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]))
                     OutlinedTextField(
                         value = formattedDate,
                         onValueChange = {},
@@ -550,31 +550,34 @@ fun RoutineEditorContent(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // Carry Over Switch
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.label_carry_over),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.label_carry_over_summary),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                if (uiState.recurrenceType == RecurrenceType.ONE_TIME) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.label_carry_over),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.label_carry_over_summary),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Switch(
+                            checked = uiState.carryOverEnabled,
+                            onCheckedChange = onCarryOverToggled
                         )
                     }
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Switch(
-                        checked = uiState.carryOverEnabled,
-                        onCheckedChange = onCarryOverToggled
-                    )
-                }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                }
 
                 // Reminder Time Picker
                 Row(

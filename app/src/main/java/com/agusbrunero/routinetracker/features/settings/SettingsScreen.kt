@@ -1,0 +1,74 @@
+package com.agusbrunero.routinetracker.features.settings
+
+import android.content.res.Configuration
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.agusbrunero.routinetracker.R
+import com.agusbrunero.routinetracker.core.datastore.UserPreferences
+import com.agusbrunero.routinetracker.core.ui.Dimensions
+import com.agusbrunero.routinetracker.ui.theme.RoutineTrackerTheme
+
+@Composable
+fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var name by rememberSaveable(state.preferences?.name) { mutableStateOf(state.preferences?.name.orEmpty()) }
+    SettingsContent(state, name, { name = it }, { viewModel.setName(name) },
+        viewModel::setLanguage, viewModel::setDarkMode, viewModel::retryLoad)
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun SettingsContent(state: SettingsUiState, name: String, onNameChange: (String) -> Unit,
+    onSaveName: () -> Unit, onLanguage: (String) -> Unit, onTheme: (Boolean) -> Unit, onRetry: () -> Unit) {
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+            .padding(Dimensions.medium), verticalArrangement = Arrangement.spacedBy(Dimensions.medium)) {
+            if (state.hasError) {
+                Text(stringResource(R.string.settings_error), color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.agenda_retry)) }
+            }
+            val prefs = state.preferences
+            if (prefs == null) {
+                if (!state.hasError) CircularProgressIndicator()
+            } else {
+                OutlinedTextField(value = name, onValueChange = onNameChange, modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.settings_name)) }, singleLine = true, enabled = !state.isSaving)
+                TextButton(onClick = onSaveName, enabled = !state.isSaving && name.trim() != prefs.name) {
+                    Text(stringResource(R.string.action_save))
+                }
+                Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.titleMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimensions.small)) {
+                    FilterChip(selected = prefs.language == "en", onClick = { onLanguage("en") }, enabled = !state.isSaving,
+                        label = { Text(stringResource(R.string.language_english)) })
+                    FilterChip(selected = prefs.language == "es", onClick = { onLanguage("es") }, enabled = !state.isSaving,
+                        label = { Text(stringResource(R.string.language_spanish)) })
+                }
+                Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.titleMedium)
+                val dark = if (prefs.hasThemePreference) prefs.useDarkMode else isSystemInDarkTheme()
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimensions.small)) {
+                    FilterChip(selected = !dark, onClick = { onTheme(false) }, enabled = !state.isSaving,
+                        label = { Text(stringResource(R.string.theme_light)) })
+                    FilterChip(selected = dark, onClick = { onTheme(true) }, enabled = !state.isSaving,
+                        label = { Text(stringResource(R.string.theme_dark)) })
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+private fun SettingsPreview() { RoutineTrackerTheme {
+    SettingsContent(SettingsUiState(UserPreferences()), "", {}, {}, {}, {}, {})
+} }

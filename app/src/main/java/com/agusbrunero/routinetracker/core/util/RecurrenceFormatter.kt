@@ -1,56 +1,34 @@
 package com.agusbrunero.routinetracker.core.util
 
+import android.content.Context
+import com.agusbrunero.routinetracker.R
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.Routine
+import java.time.DayOfWeek
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.format.TextStyle
 
 object RecurrenceFormatter {
-    private val dateFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy")
-    private val shortDateFormatter = DateTimeFormatter.ofPattern("MMM d")
-
-    fun formatRecurrence(routine: Routine): String {
+    fun formatRecurrence(context: Context, routine: Routine): String {
+        val locale = context.resources.configuration.locales[0]
+        val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
         return when (routine.recurrenceType) {
-            RecurrenceType.DAYS_OF_WEEK -> {
-                if (routine.daysOfWeekBitmask == 127) {
-                    "Every day"
-                } else {
-                    val days = getDaysOfWeekNames(routine.daysOfWeekBitmask)
-                    days.joinToString(", ")
-                }
-            }
+            RecurrenceType.DAYS_OF_WEEK -> if (routine.daysOfWeekBitmask == 127) context.getString(R.string.schedule_daily)
+                else DayOfWeek.entries.filter { routine.daysOfWeekBitmask and (1 shl (it.value - 1)) != 0 }
+                    .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, locale) }
             RecurrenceType.MONTHLY -> {
-                val day = routine.dayOfMonth ?: 1
-                if (day > 28) {
-                    "Monthly (Day $day, last day if shorter)"
-                } else {
-                    "Monthly (Day $day)"
-                }
+                val day = routine.dayOfMonth ?: routine.startDate.dayOfMonth
+                context.getString(if (day > 28) R.string.schedule_monthly_short else R.string.schedule_monthly, day)
             }
             RecurrenceType.YEARLY -> {
-                val monthDayStr = routine.dayOfYear?.let { md ->
-                    shortDateFormatter.format(md.atYear(2024))
-                } ?: routine.startDate.format(shortDateFormatter)
-                "Yearly ($monthDayStr)"
+                val date = routine.dayOfYear?.atYear(2024) ?: routine.startDate
+                val formatted = DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMd"), locale).format(date)
+                context.getString(R.string.schedule_yearly, formatted)
             }
-            RecurrenceType.ONE_TIME -> {
-                "One-time (${routine.startDate.format(dateFormatter)})"
-            }
-            RecurrenceType.EVERY_N_DAYS -> {
-                val interval = routine.recurrenceInterval
-                if (interval == 1) "Every day" else "Every $interval days"
-            }
+            RecurrenceType.ONE_TIME -> context.getString(R.string.schedule_once, routine.startDate.format(dateFormatter))
+            RecurrenceType.EVERY_N_DAYS -> if (routine.recurrenceInterval == 1) context.getString(R.string.schedule_daily)
+                else context.resources.getQuantityString(R.plurals.schedule_interval, routine.recurrenceInterval, routine.recurrenceInterval)
         }
-    }
-
-    fun getDaysOfWeekNames(bitmask: Int): List<String> {
-        val days = mutableListOf<String>()
-        if (bitmask and 1 != 0) days.add("Mon")
-        if (bitmask and 2 != 0) days.add("Tue")
-        if (bitmask and 4 != 0) days.add("Wed")
-        if (bitmask and 8 != 0) days.add("Thu")
-        if (bitmask and 16 != 0) days.add("Fri")
-        if (bitmask and 32 != 0) days.add("Sat")
-        if (bitmask and 64 != 0) days.add("Sun")
-        return days
     }
 }

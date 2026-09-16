@@ -7,7 +7,7 @@ import java.time.LocalDate
 
 object CarryOverEngine {
 
-    private const val MAX_CARRY_OVER_LOOKBACK_DAYS = 30L
+    const val MAX_CARRY_OVER_LOOKBACK_DAYS = 30L
 
     /**
      * Evaluates the daily agenda items for a target date, including scheduled items

@@ -2,6 +2,7 @@ package com.agusbrunero.routinetracker.core.database.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import com.agusbrunero.routinetracker.core.database.entity.RoutineCompletionEntity
 import kotlinx.coroutines.flow.Flow
@@ -27,6 +28,13 @@ interface RoutineCompletionDao {
 
     @Upsert
     suspend fun upsertCompletion(completion: RoutineCompletionEntity): Long
+
+    /** Resolve the natural key inside the transaction, including rapid repeated edits. */
+    @Transaction
+    suspend fun saveCompletion(completion: RoutineCompletionEntity): Long {
+        val existing = getCompletionForRoutineAndDate(completion.routineId, completion.date)
+        return upsertCompletion(completion.copy(id = existing?.id ?: 0))
+    }
 
     @Query("DELETE FROM routine_completions WHERE routine_id = :routineId AND date = :date")
     suspend fun deleteCompletion(routineId: Long, date: LocalDate)

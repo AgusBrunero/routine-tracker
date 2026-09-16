@@ -57,7 +57,7 @@ class RoutineCompletionRepositoryImpl @Inject constructor(
 
     override suspend fun upsertCompletion(completion: RoutineCompletion): Long {
         return withContext(ioDispatcher) {
-            completionDao.upsertCompletion(completion.toEntity())
+            completionDao.saveCompletion(completion.toEntity())
         }
     }
 

@@ -91,4 +91,48 @@
     <!-- Badges / Information labels -->
     <string name="badge_carry_over">Carry Over</string>
     <string name="badge_reminder">Reminder: %1$s</string>
+    <!-- Daily agenda -->
+    <string name="agenda_title">Agenda</string>
+    <string name="agenda_previous_day">Previous day</string>
+    <string name="agenda_next_day">Next day</string>
+    <string name="agenda_today">Today</string>
+    <string name="agenda_progress">Completed: %1$d / %2$d</string>
+    <string name="agenda_empty">No routines scheduled for this date.</string>
+    <string name="agenda_load_error">Could not load your agenda.</string>
+    <string name="agenda_save_error">Could not save your entry. Please try again.</string>
+    <string name="agenda_retry">Retry</string>
+    <string name="agenda_carried_from">Carried over from %1$s</string>
+    <string name="agenda_completed">Completed</string>
+    <string name="agenda_pending">Pending</string>
+    <string name="agenda_not_logged">No value logged</string>
+    <string name="agenda_numeric_value">%1$s %2$s</string>
+    <string name="agenda_target">Target: %1$s %2$s</string>
+    <string name="agenda_log_value">Log value</string>
+    <string name="agenda_clear">Clear entry</string>
+    <string name="agenda_value">Value</string>
+    <string name="agenda_numeric_hint">Enter zero or a positive number.</string>
+    <string name="rating_great">Great</string>
+    <string name="rating_good">Good</string>
+    <string name="rating_average">Average</string>
+    <string name="rating_bad">Bad</string>
+    <string name="rating_awful">Awful</string>
+    <string name="hide_completed">Hide completed tasks</string>
+    <string name="show_completed">Show completed tasks</string>
+    <string name="analytics_title">Analytics</string>
+    <string name="analytics_coming_soon">Your progress insights will appear here. Analytics is coming soon.</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_name">Your name</string>
+    <string name="settings_language">App language</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_light">Light mode</string>
+    <string name="theme_dark">Dark mode</string>
+    <string name="language_english">English</string>
+    <string name="language_spanish">Español</string>
+    <string name="settings_error">Could not load or save your preferences. Please try again.</string>
+    <string name="schedule_daily">Every day</string>
+    <string name="schedule_monthly">Monthly (day %1$d)</string>
+    <string name="schedule_monthly_short">Monthly (day %1$d, last day if shorter)</string>
+    <string name="schedule_yearly">Yearly (%1$s)</string>
+    <string name="schedule_once">One-time (%1$s)</string>
+    <plurals name="schedule_interval"><item quantity="one">Every %1$d day</item><item quantity="other">Every %1$d days</item></plurals>
 </resources>

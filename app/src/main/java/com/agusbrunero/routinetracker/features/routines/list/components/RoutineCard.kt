@@ -144,7 +144,7 @@ fun RoutineCard(
                 // Recurrence Chip
                 AssistChip(
                     onClick = {},
-                    label = { Text(RecurrenceFormatter.formatRecurrence(routine), style = MaterialTheme.typography.labelSmall) }
+                    label = { Text(RecurrenceFormatter.formatRecurrence(androidx.compose.ui.platform.LocalContext.current, routine), style = MaterialTheme.typography.labelSmall) }
                 )
 
                 // Carry Over Badge
