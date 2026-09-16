@@ -25,10 +25,18 @@ data class AgendaUiState(
     val isLoading: Boolean = true,
     val loadFailed: Boolean = false,
     val saveFailed: Boolean = false,
-    val isSaving: Boolean = false
+    val isSaving: Boolean = false,
+    val adjacentItems: Map<LocalDate, List<AgendaItem>> = emptyMap()
 ) {
     val completedCount: Int get() = items.count { it.isCompleted }
     val progress: Float get() = if (items.isEmpty()) 0f else completedCount.toFloat() / items.size
+
+    fun forDate(pageDate: LocalDate): AgendaUiState = when {
+        pageDate == date -> this
+        adjacentItems.containsKey(pageDate) -> copy(date = pageDate,
+            items = adjacentItems.getValue(pageDate), isLoading = false, loadFailed = false, saveFailed = false)
+        else -> AgendaUiState(date = pageDate)
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -49,11 +57,15 @@ class AgendaViewModel @Inject constructor(
             combine(
                 routines.getActiveRoutines(),
                 completions.getCompletionsForDateRange(
-                    date.minusDays(CarryOverEngine.MAX_CARRY_OVER_LOOKBACK_DAYS), date
+                    date.minusDays(CarryOverEngine.MAX_CARRY_OVER_LOOKBACK_DAYS + 1), date.plusDays(1)
                 )
             ) { definitions, logs ->
-                AgendaUiState(date, CarryOverEngine.evaluateAgendaForDate(date, definitions, logs), isLoading = false)
-            }.onStart { emit(AgendaUiState(date)) }
+                val pages = (-1L..1L).associate { offset ->
+                    val pageDate = date.plusDays(offset)
+                    pageDate to CarryOverEngine.evaluateAgendaForDate(pageDate, definitions, logs)
+                }
+                AgendaUiState(date, pages.getValue(date), isLoading = false, adjacentItems = pages)
+            }.onStart { emit(uiState.value.forDate(date)) }
                 .catch { error ->
                     if (error is CancellationException) throw error
                     emit(AgendaUiState(date, isLoading = false, loadFailed = true))

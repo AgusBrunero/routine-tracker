@@ -1,11 +1,12 @@
 package com.agusbrunero.routinetracker.features.settings
 
 import android.content.res.Configuration
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -29,8 +30,11 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsContent(state: SettingsUiState, name: String, onNameChange: (String) -> Unit,
-    onSaveName: () -> Unit, onLanguage: (String) -> Unit, onTheme: (Boolean) -> Unit, onRetry: () -> Unit) {
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) }) { padding ->
+    onSaveName: () -> Unit, onLanguage: (String) -> Unit, onTheme: (Boolean?) -> Unit, onRetry: () -> Unit) {
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.background,
+                scrolledContainerColor = MaterialTheme.colorScheme.background)) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
             .padding(Dimensions.medium), verticalArrangement = Arrangement.spacedBy(Dimensions.medium)) {
             if (state.hasError) {
@@ -42,10 +46,12 @@ fun SettingsContent(state: SettingsUiState, name: String, onNameChange: (String)
                 if (!state.hasError) CircularProgressIndicator()
             } else {
                 OutlinedTextField(value = name, onValueChange = onNameChange, modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.settings_name)) }, singleLine = true, enabled = !state.isSaving)
-                TextButton(onClick = onSaveName, enabled = !state.isSaving && name.trim() != prefs.name) {
-                    Text(stringResource(R.string.action_save))
-                }
+                    label = { Text(stringResource(R.string.settings_name)) }, singleLine = true, enabled = !state.isSaving,
+                    trailingIcon = {
+                        IconButton(onClick = onSaveName, enabled = !state.isSaving && name.trim() != prefs.name) {
+                            Icon(Icons.Default.Check, contentDescription = stringResource(R.string.action_save))
+                        }
+                    })
                 Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.titleMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimensions.small)) {
                     FilterChip(selected = prefs.language == "en", onClick = { onLanguage("en") }, enabled = !state.isSaving,
@@ -54,11 +60,13 @@ fun SettingsContent(state: SettingsUiState, name: String, onNameChange: (String)
                         label = { Text(stringResource(R.string.language_spanish)) })
                 }
                 Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.titleMedium)
-                val dark = if (prefs.hasThemePreference) prefs.useDarkMode else isSystemInDarkTheme()
+                val dark = prefs.useDarkMode
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimensions.small)) {
-                    FilterChip(selected = !dark, onClick = { onTheme(false) }, enabled = !state.isSaving,
+                    FilterChip(selected = !prefs.hasThemePreference, onClick = { onTheme(null) }, enabled = !state.isSaving,
+                        label = { Text(stringResource(R.string.theme_automatic)) })
+                    FilterChip(selected = prefs.hasThemePreference && !dark, onClick = { onTheme(false) }, enabled = !state.isSaving,
                         label = { Text(stringResource(R.string.theme_light)) })
-                    FilterChip(selected = dark, onClick = { onTheme(true) }, enabled = !state.isSaving,
+                    FilterChip(selected = prefs.hasThemePreference && dark, onClick = { onTheme(true) }, enabled = !state.isSaving,
                         label = { Text(stringResource(R.string.theme_dark)) })
                 }
             }

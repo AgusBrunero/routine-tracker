@@ -46,38 +46,46 @@ private enum class MainDestination(val route: String, val label: Int, val icon: 
 fun RoutineTrackerNavGraph(modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     startDestination: String = RoutineDestinations.AGENDA_ROUTE) {
-    val entry by navController.currentBackStackEntryAsState()
-    val route = entry?.destination?.route ?: startDestination
-    Scaffold(modifier = modifier, contentWindowInsets = WindowInsets(0, 0, 0, 0), bottomBar = {
-        if (MainDestination.entries.any { it.route == route }) {
-            MainNavigationBar(route) { destination ->
-                navController.navigate(destination) {
-                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-            }
+    val onNavigate: (String) -> Unit = { destination ->
+        navController.navigate(destination) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
         }
-    }) { padding ->
-        NavHost(navController, startDestination,
-            modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)
-                .background(MaterialTheme.colorScheme.background),
-            enterTransition = { EnterTransition.None }, exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None }, popExitTransition = { ExitTransition.None }) {
-            composable(RoutineDestinations.AGENDA_ROUTE) { AgendaScreen() }
-            composable(RoutineDestinations.ROUTINE_LIST_ROUTE) {
+    }
+    NavHost(navController, startDestination,
+        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        enterTransition = { EnterTransition.None }, exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None }, popExitTransition = { ExitTransition.None }) {
+        composable(RoutineDestinations.AGENDA_ROUTE) {
+            MainDestinationLayout(RoutineDestinations.AGENDA_ROUTE, onNavigate) { AgendaScreen() }
+        }
+        composable(RoutineDestinations.ROUTINE_LIST_ROUTE) {
+            MainDestinationLayout(RoutineDestinations.ROUTINE_LIST_ROUTE, onNavigate) {
                 RoutineListScreen(onAddRoutineClick = { navController.navigate(RoutineDestinations.routineEditorRoute()) },
                     onEditRoutineClick = { navController.navigate(RoutineDestinations.routineEditorRoute(it)) })
             }
-            composable(RoutineDestinations.ANALYTICS_ROUTE) { AnalyticsPlaceholder() }
-            composable(RoutineDestinations.SETTINGS_ROUTE) { SettingsScreen() }
-            composable(RoutineDestinations.ROUTINE_EDITOR_ROUTE, arguments = listOf(
-                navArgument("routineId") { type = NavType.LongType; defaultValue = 0L }
-            )) { RoutineEditorScreen(onBackClick = { navController.popBackStack() }) }
         }
+        composable(RoutineDestinations.ANALYTICS_ROUTE) {
+            MainDestinationLayout(RoutineDestinations.ANALYTICS_ROUTE, onNavigate) { AnalyticsPlaceholder() }
+        }
+        composable(RoutineDestinations.SETTINGS_ROUTE) {
+            MainDestinationLayout(RoutineDestinations.SETTINGS_ROUTE, onNavigate) { SettingsScreen() }
+        }
+        composable(RoutineDestinations.ROUTINE_EDITOR_ROUTE, arguments = listOf(
+            navArgument("routineId") { type = NavType.LongType; defaultValue = 0L }
+        )) { RoutineEditorScreen(onBackClick = { navController.popBackStack() }) }
     }
 }
 
+/** The bar and its insets belong to the destination, so an outgoing screen never resizes. */
+@Composable
+internal fun MainDestinationLayout(route: String, onNavigate: (String) -> Unit, content: @Composable () -> Unit) {
+    Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = { MainNavigationBar(route, onNavigate) }) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) { content() }
+    }
+}
 @Composable
 private fun MainNavigationBar(route: String, onNavigate: (String) -> Unit) {
     NavigationBar {
@@ -92,7 +100,10 @@ private fun MainNavigationBar(route: String, onNavigate: (String) -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AnalyticsPlaceholder() {
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.analytics_title)) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.analytics_title)) },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.background,
+                scrolledContainerColor = MaterialTheme.colorScheme.background)) }) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).padding(Dimensions.large), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.analytics_coming_soon), style = MaterialTheme.typography.bodyLarge)
         }
@@ -108,3 +119,10 @@ private fun NavigationPreview() { RoutineTrackerTheme { MainNavigationBar(Routin
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun AnalyticsPreview() { RoutineTrackerTheme { AnalyticsPlaceholder() } }
+
+@Preview(showBackground = true)
+@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun DestinationLayoutPreview() { RoutineTrackerTheme {
+    MainDestinationLayout(RoutineDestinations.AGENDA_ROUTE, {}) { Box(Modifier.fillMaxSize()) }
+} }

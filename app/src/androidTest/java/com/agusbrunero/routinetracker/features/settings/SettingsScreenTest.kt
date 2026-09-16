@@ -14,20 +14,23 @@ class SettingsScreenTest {
         var saved = false
         var name = ""
         var language = ""
-        var dark = false
+        var dark: Boolean? = false
         compose.setContent { RoutineTrackerTheme {
             SettingsContent(SettingsUiState(UserPreferences()), "Agus", { name = it }, { saved = true },
                 { language = it }, { dark = it }, {})
         } }
         compose.onNodeWithText("Your name").performTextReplacement("Ana")
         compose.runOnIdle { assertEquals("Ana", name) }
-        compose.onNodeWithText("Save").performClick()
+        compose.onNodeWithText("Save").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Save").performClick()
         compose.onNodeWithText("Español").performClick()
         compose.onNodeWithText("Dark mode").performScrollTo().performClick()
         compose.runOnIdle {
             assertTrue(saved)
             assertEquals("es", language)
-            assertTrue(dark)
+            assertEquals(true, dark)
         }
+        compose.onNodeWithText("Automatic").performScrollTo().assertIsSelected().performClick()
+        compose.runOnIdle { assertNull(dark) }
     }
 }

@@ -116,4 +116,5 @@
     <string name="schedule_yearly">Anualmente (%1$s)</string>
     <string name="schedule_once">Una sola vez (%1$s)</string>
     <plurals name="schedule_interval"><item quantity="one">Cada %1$d día</item><item quantity="other">Cada %1$d días</item></plurals>
+    <string name="theme_automatic">Automático</string>
 </resources>

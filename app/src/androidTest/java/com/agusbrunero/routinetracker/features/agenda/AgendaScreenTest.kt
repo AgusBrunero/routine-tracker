@@ -81,11 +81,52 @@ class AgendaScreenTest {
         val pendingBounds = compose.onNodeWithText("Pending task").fetchSemanticsNode().boundsInRoot
         val completedBounds = compose.onNodeWithText("Finished task").fetchSemanticsNode().boundsInRoot
         assertTrue(pendingBounds.top < completedBounds.top)
-        compose.onNodeWithContentDescription("Hide completed tasks").performClick()
+        compose.onNodeWithText("Completed").performTouchInput { click(centerLeft + androidx.compose.ui.geometry.Offset(10f, 0f)) }
         compose.onNodeWithText("Finished task").assertDoesNotExist()
         compose.onNodeWithText("Pending task").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Show completed tasks").performClick()
+        compose.onNodeWithText("Completed").performTouchInput { click(center) }
         compose.onNodeWithText("Finished task").assertIsDisplayed()
+        compose.onNodeWithText("Completed").performTouchInput {
+            click(centerRight - androidx.compose.ui.geometry.Offset(10f, 0f))
+        }
+        compose.onNodeWithText("Finished task").assertDoesNotExist()
+    }
+    @Test fun swipesNavigateDaysWhileVerticalAndShortDragsDoNot() {
+        var selected = date
+        compose.setContent {
+            var current by remember { mutableStateOf(date) }
+            RoutineTrackerTheme {
+                AgendaContent(AgendaUiState(current, isLoading = false), { current = it; selected = it }, {},
+                    { _, _ -> }, {}, { _, _ -> }, {}, {}, {})
+            }
+        }
+        compose.onNodeWithTag("agenda_content").performTouchInput { swipeLeft() }
+        compose.runOnIdle { assertEquals(date.plusDays(1), selected) }
+        compose.onNodeWithTag("agenda_content").performTouchInput { swipeRight() }
+        compose.runOnIdle { assertEquals(date, selected) }
+        compose.onNodeWithTag("agenda_content").performTouchInput { swipeUp() }
+        compose.runOnIdle { assertEquals(date, selected) }
+        compose.onNodeWithTag("agenda_content").performTouchInput {
+            swipe(center, center.copy(x = center.x - 10f))
+        }
+        compose.runOnIdle { assertEquals(date, selected) }
+    }
+    @Test fun agendaContentFollowsTheFingerBeforeTheSelectedDayChanges() {
+        var selected = date
+        compose.setContent { RoutineTrackerTheme {
+            AgendaContent(AgendaUiState(date, isLoading = false), { selected = it }, {},
+                { _, _ -> }, {}, { _, _ -> }, {}, {}, {})
+        } }
+        val dateLabel = date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM))
+        val before = compose.onNodeWithText(dateLabel).getUnclippedBoundsInRoot()
+        compose.onNodeWithTag("agenda_content").performTouchInput {
+            down(center)
+            moveBy(androidx.compose.ui.geometry.Offset(-width * 0.2f, 0f), delayMillis = 200)
+        }
+        val during = compose.onNodeWithText(dateLabel).getUnclippedBoundsInRoot()
+        assertTrue(during.left < before.left)
+        compose.runOnIdle { assertEquals(date, selected) }
+        compose.onNodeWithTag("agenda_content").performTouchInput { cancel() }
     }
     @Test fun emptyAgendaShowsMessage() {
         compose.setContent { RoutineTrackerTheme {

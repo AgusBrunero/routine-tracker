@@ -9,5 +9,6 @@ object Dimensions {
     val fabClearance = 88.dp
     val thinBorder = 1.dp
     val compactIcon = 20.dp
+    val navigationSwipeThreshold = 64.dp
+    val minimumTouchTarget = 48.dp
 }
-

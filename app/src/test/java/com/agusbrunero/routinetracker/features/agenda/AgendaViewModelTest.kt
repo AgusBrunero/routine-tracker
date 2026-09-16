@@ -49,6 +49,40 @@ class AgendaViewModelTest {
     }
     @After fun cleanup() { Dispatchers.resetMain() }
 
+    @Test fun neighboringPagesHaveTheirOwnCompletionsAndRefreshFromRoom() = runTest(dispatcher) {
+        definitions.value = listOf(routine.copy(carryOverEnabled = false))
+        logs.value = listOf(RoutineCompletion(routineId = 1, date = date.plusDays(1), isCompleted = true))
+        val vm = viewModel()
+        vm.uiState.test {
+            awaitItem()
+            val loaded = awaitItem()
+            assertEquals(setOf(date.minusDays(1), date, date.plusDays(1)), loaded.adjacentItems.keys)
+            assertFalse(loaded.forDate(date.minusDays(1)).items.single().isCompleted)
+            assertFalse(loaded.items.single().isCompleted)
+            assertTrue(loaded.forDate(date.plusDays(1)).items.single().isCompleted)
+            assertTrue(loaded.forDate(date.plusDays(2)).isLoading)
+            logs.value = emptyList()
+            advanceUntilIdle()
+            assertFalse(expectMostRecentItem().forDate(date.plusDays(1)).items.single().isCompleted)
+            vm.selectDate(date.plusDays(1))
+            advanceUntilIdle()
+            val selected = expectMostRecentItem()
+            assertEquals(date.plusDays(1), selected.date)
+            assertFalse(selected.isLoading)
+            assertEquals(date.plusDays(1), selected.items.single().targetDate)
+        }
+    }
+
+    @Test fun previousPageLookbackIncludesItsOldestCompletion() = runTest(dispatcher) {
+        val originalDate = date.minusDays(31)
+        definitions.value = listOf(routine.copy(recurrenceType = RecurrenceType.ONE_TIME, startDate = originalDate))
+        logs.value = listOf(RoutineCompletion(routineId = 1, date = originalDate, isCompleted = true))
+        val vm = viewModel()
+        vm.uiState.test {
+            awaitItem()
+            assertTrue(awaitItem().forDate(date.minusDays(1)).items.isEmpty())
+        }
+    }
     @Test fun carryOverWritesOriginalDateAndDisappearsWithoutCompletingToday() = runTest(dispatcher) {
         val vm = viewModel()
         vm.uiState.test {

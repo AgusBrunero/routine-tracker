@@ -2,6 +2,14 @@ package com.agusbrunero.routinetracker.features.agenda
 
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import java.time.temporal.ChronoUnit
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,6 +28,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -76,12 +85,28 @@ fun AgendaContent(
     completedExpanded: Boolean = true,
     onToggleCompleted: () -> Unit = {}
 ) {
-    val locale = LocalConfiguration.current.locales[0]
-    val formatter = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
     val today = LocalDate.now()
-    val (completed, pending) = remember(state.items) { state.items.partition { it.isCompleted } }
+    val pager = rememberPagerState(initialPage = agendaPage(state.date), pageCount = { AgendaPageCount })
+    val latestDate by rememberUpdatedState(state.date)
+    val latestSelection by rememberUpdatedState(onDateSelected)
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.settledPage }.distinctUntilChanged().drop(1).collect { page ->
+            val date = AgendaFirstDate.plusDays(page.toLong())
+            if (date != latestDate) latestSelection(date)
+        }
+    }
+    LaunchedEffect(state.date) {
+        val page = agendaPage(state.date)
+        if (page != pager.settledPage) {
+            if (kotlin.math.abs(page - pager.currentPage) <= 1) pager.animateScrollToPage(page)
+            else pager.scrollToPage(page)
+        }
+    }
     Scaffold(modifier = modifier, topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.agenda_title)) })
+        TopAppBar(title = { Text(stringResource(R.string.agenda_title)) },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.background,
+                scrolledContainerColor = MaterialTheme.colorScheme.background))
     }, floatingActionButtonPosition = FabPosition.Start, floatingActionButton = {
         if (state.date != today) {
             OutlinedButton(
@@ -104,55 +129,96 @@ fun AgendaContent(
             }
         }
     }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = Dimensions.medium)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween) {
-                IconButton(onClick = { onDateSelected(state.date.minusDays(1)) }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.agenda_previous_day))
-                }
-                TextButton(onClick = onPickDate) { Text(state.date.format(formatter)) }
-                IconButton(onClick = { onDateSelected(state.date.plusDays(1)) }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.agenda_next_day))
-                }
+        HorizontalPager(state = pager, beyondViewportPageCount = 1,
+            modifier = Modifier.fillMaxSize().padding(padding).testTag("agenda_content"),
+            key = { it }) { page ->
+            val pageDate = AgendaFirstDate.plusDays(page.toLong())
+            Box(if (page == pager.currentPage) Modifier else Modifier.clearAndSetSemantics {}) {
+                AgendaDayContent(state.forDate(pageDate), onDateSelected, onPickDate,
+                    onChecked, onNumeric, onRating, onClear, onRetry, onDismissError,
+                    completedExpanded, onToggleCompleted,
+                    controlsEnabled = !pager.isScrollInProgress && pageDate == state.date)
             }
+        }
+    }
+}
 
-            if (state.saveFailed) {
-                Text(stringResource(R.string.agenda_save_error), color = MaterialTheme.colorScheme.error)
-                TextButton(onClick = onDismissError) { Text(stringResource(R.string.action_close)) }
+private val AgendaFirstDate = LocalDate.of(1, 1, 1)
+private val AgendaPageCount = ChronoUnit.DAYS.between(AgendaFirstDate, LocalDate.of(9999, 12, 31)).toInt() + 1
+private fun agendaPage(date: LocalDate): Int = ChronoUnit.DAYS.between(AgendaFirstDate, date).toInt().coerceIn(0, AgendaPageCount - 1)
+
+@Composable
+private fun AgendaDayContent(
+    state: AgendaUiState,
+    onDateSelected: (LocalDate) -> Unit,
+    onPickDate: () -> Unit,
+    onChecked: (AgendaItem, Boolean) -> Unit,
+    onNumeric: (AgendaItem) -> Unit,
+    onRating: (AgendaItem, RatingLevel) -> Unit,
+    onClear: (AgendaItem) -> Unit,
+    onRetry: () -> Unit,
+    onDismissError: () -> Unit,
+    completedExpanded: Boolean,
+    onToggleCompleted: () -> Unit,
+    controlsEnabled: Boolean
+) {
+    val locale = LocalConfiguration.current.locales[0]
+    val formatter = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
+    val (completed, pending) = remember(state.items) { state.items.partition { it.isCompleted } }
+    Column(Modifier.fillMaxSize().padding(horizontal = Dimensions.medium)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            IconButton(onClick = { onDateSelected(state.date.minusDays(1)) }) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.agenda_previous_day))
             }
-            when {
-                state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                state.loadFailed -> {
-                    Text(stringResource(R.string.agenda_load_error))
-                    TextButton(onClick = onRetry) { Text(stringResource(R.string.agenda_retry)) }
-                }
-                state.items.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.agenda_empty), style = MaterialTheme.typography.bodyLarge)
-                }
-                else -> {
-                    Text(stringResource(R.string.agenda_progress, state.completedCount, state.items.size),
-                        style = MaterialTheme.typography.titleMedium)
-                    LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth().padding(vertical = Dimensions.small))
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimensions.small),
-                        contentPadding = PaddingValues(bottom = Dimensions.fabClearance)) {
-                        items(pending, key = { "${it.routine.id}:${it.originalDate ?: it.targetDate}" }) { item ->
-                            AgendaItemCard(item, !state.isSaving, onChecked, onNumeric, onRating, onClear)
-                        }
-                        if (completed.isNotEmpty()) {
-                            item(key = "completed_header") {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(R.string.agenda_completed), modifier = Modifier.weight(1f),
-                                        style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    IconButton(onClick = onToggleCompleted) {
-                                        Icon(if (completedExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                            stringResource(if (completedExpanded) R.string.hide_completed else R.string.show_completed))
-                                    }
+            TextButton(onClick = onPickDate) { Text(state.date.format(formatter)) }
+            IconButton(onClick = { onDateSelected(state.date.plusDays(1)) }) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.agenda_next_day))
+            }
+        }
+
+        if (state.saveFailed) {
+            Text(stringResource(R.string.agenda_save_error), color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = onDismissError) { Text(stringResource(R.string.action_close)) }
+        }
+        when {
+            state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            state.loadFailed -> {
+                Text(stringResource(R.string.agenda_load_error))
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.agenda_retry)) }
+            }
+            state.items.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.agenda_empty), style = MaterialTheme.typography.bodyLarge)
+            }
+            else -> {
+                Text(stringResource(R.string.agenda_progress, state.completedCount, state.items.size),
+                    style = MaterialTheme.typography.titleMedium)
+                LinearProgressIndicator(progress = { state.progress },
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    drawStopIndicator = {},
+                    modifier = Modifier.fillMaxWidth().padding(vertical = Dimensions.small))
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimensions.small),
+                    contentPadding = PaddingValues(bottom = Dimensions.fabClearance)) {
+                    items(pending, key = { "${it.routine.id}:${it.originalDate ?: it.targetDate}" }) { item ->
+                        AgendaItemCard(item, controlsEnabled && !state.isSaving, onChecked, onNumeric, onRating, onClear)
+                    }
+                    if (completed.isNotEmpty()) {
+                        item(key = "completed_header") {
+                            Row(Modifier.fillMaxWidth().heightIn(min = Dimensions.minimumTouchTarget)
+                                .clickable(role = Role.Button, onClick = onToggleCompleted),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(R.string.agenda_completed), modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Box(Modifier.size(Dimensions.minimumTouchTarget), contentAlignment = Alignment.Center) {
+                                    Icon(if (completedExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                        stringResource(if (completedExpanded) R.string.hide_completed else R.string.show_completed))
                                 }
                             }
-                            if (completedExpanded) {
-                                items(completed, key = { "${it.routine.id}:${it.originalDate ?: it.targetDate}" }) { item ->
-                                    AgendaItemCard(item, !state.isSaving, onChecked, onNumeric, onRating, onClear)
-                                }
+                        }
+                        if (completedExpanded) {
+                            items(completed, key = { "${it.routine.id}:${it.originalDate ?: it.targetDate}" }) { item ->
+                                AgendaItemCard(item, controlsEnabled && !state.isSaving, onChecked, onNumeric, onRating, onClear)
                             }
                         }
                     }
@@ -303,3 +369,10 @@ private fun NumericDialogPreview() { RoutineTrackerTheme { NumericEntryDialog(pr
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun DateDialogPreview() { RoutineTrackerTheme { AgendaDateDialog(LocalDate.of(2026, 9, 10), {}, {}) } }
+@Preview(showBackground = true)
+@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AgendaDayPreview() { RoutineTrackerTheme {
+    AgendaDayContent(AgendaUiState(items = listOf(previewItem()), isLoading = false),
+        {}, {}, { _, _ -> }, {}, { _, _ -> }, {}, {}, {}, true, {}, true)
+} }

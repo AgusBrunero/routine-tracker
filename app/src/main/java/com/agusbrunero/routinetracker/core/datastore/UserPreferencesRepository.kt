@@ -52,9 +52,10 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[PreferencesKeys.LANGUAGE] = language }
     }
 
-    suspend fun setUseDarkMode(useDarkMode: Boolean) {
+    suspend fun setUseDarkMode(useDarkMode: Boolean?) {
         dataStore.edit { preferences ->
-            preferences[PreferencesKeys.USE_DARK_MODE] = useDarkMode
+            if (useDarkMode == null) preferences.remove(PreferencesKeys.USE_DARK_MODE)
+            else preferences[PreferencesKeys.USE_DARK_MODE] = useDarkMode
         }
     }
 

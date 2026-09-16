@@ -37,6 +37,19 @@ class UserPreferencesRepositoryTest {
         assertFalse(restored.notificationsEnabled)
     }
 
+    @Test fun automaticThemeClearsOverrideAndPersistsAfterRestart() = runTest {
+        val file = File(folder.root, "automatic.preferences_pb")
+        val job = Job()
+        val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(coroutineContext + job), produceFile = { file })
+        val repository = UserPreferencesRepository(store)
+        repository.setUseDarkMode(true)
+        assertTrue(repository.userPreferencesFlow.first().hasThemePreference)
+        repository.setUseDarkMode(null)
+        assertFalse(repository.userPreferencesFlow.first().hasThemePreference)
+        job.cancelAndJoin()
+        val reopened = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
+        assertFalse(UserPreferencesRepository(reopened).userPreferencesFlow.first().hasThemePreference)
+    }
     @Test fun unsupportedLanguageIsRejectedWithoutChangingPreferences() = runTest {
         val store = PreferenceDataStoreFactory.create(scope = backgroundScope,
             produceFile = { File(folder.root, "settings.preferences_pb") })

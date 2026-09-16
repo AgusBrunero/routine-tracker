@@ -31,6 +31,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.agusbrunero.routinetracker.core.ui.navigateOnHorizontalSwipe
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -114,6 +116,7 @@ fun RoutineListContent(
                 title = { Text(stringResource(R.string.routine_list_title)) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.background,
                     titleContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
@@ -121,8 +124,8 @@ fun RoutineListContent(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onAddRoutineClick,
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
@@ -135,9 +138,15 @@ fun RoutineListContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .testTag("routine_list_content")
+                .navigateOnHorizontalSwipe(
+                    onNext = { onTabSelected(RoutineListTab.ARCHIVED) },
+                    onPrevious = { onTabSelected(RoutineListTab.ACTIVE) }
+                )
         ) {
             TabRow(
                 selectedTabIndex = uiState.selectedTab.ordinal,
+                containerColor = MaterialTheme.colorScheme.background,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Tab(
