@@ -5,6 +5,7 @@ import com.agusbrunero.routinetracker.core.database.entity.RoutineEntity
 import com.agusbrunero.routinetracker.core.database.entity.toExternalModel
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.ValueType
+import com.agusbrunero.routinetracker.core.notifications.ReminderScheduler
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -20,6 +21,7 @@ import java.time.LocalDate
 class RoutineRepositoryImplTest {
 
     private val routineDao: RoutineDao = mockk(relaxed = true)
+    private val reminders = mockk<ReminderScheduler>(relaxed = true)
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var repository: RoutineRepositoryImpl
 
@@ -44,7 +46,7 @@ class RoutineRepositoryImplTest {
 
     @Before
     fun setUp() {
-        repository = RoutineRepositoryImpl(routineDao, testDispatcher)
+        repository = RoutineRepositoryImpl(routineDao, reminders, testDispatcher)
     }
 
     @Test
@@ -66,5 +68,14 @@ class RoutineRepositoryImplTest {
 
         assertEquals(1L, id)
         coVerify(exactly = 1) { routineDao.upsertRoutine(any()) }
+        coVerify { reminders.refresh(changedId = 1) }
+    }
+
+    @Test fun editArchiveAndDeleteRefreshAlarmsForTheOriginalId() = runTest(testDispatcher) {
+        coEvery { routineDao.upsertRoutine(any()) } returns -1L
+        assertEquals(1L, repository.upsertRoutine(sampleEntity.toExternalModel()))
+        repository.archiveRoutine(1)
+        repository.deleteRoutine(1)
+        coVerify(exactly = 3) { reminders.refresh(changedId = 1) }
     }
 }

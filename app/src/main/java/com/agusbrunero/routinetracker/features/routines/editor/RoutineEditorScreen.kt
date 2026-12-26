@@ -62,6 +62,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agusbrunero.routinetracker.R
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.ValueType
+import com.agusbrunero.routinetracker.core.notifications.ReminderAccess
+import com.agusbrunero.routinetracker.core.ui.components.ReminderStatus
 import com.agusbrunero.routinetracker.core.ui.components.WheelPicker
 import com.agusbrunero.routinetracker.ui.theme.RoutineTrackerTheme
 import java.time.Instant
@@ -74,6 +76,8 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun RoutineEditorScreen(
     onBackClick: () -> Unit,
+    reminderAccess: ReminderAccess,
+    onRequestAccess: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RoutineEditorViewModel = hiltViewModel()
 ) {
@@ -103,6 +107,8 @@ fun RoutineEditorScreen(
         onCarryOverToggled = viewModel::onCarryOverToggled,
         onReminderTimeChanged = viewModel::onReminderTimeChanged,
         onSaveClick = viewModel::saveRoutine,
+        reminderAccess = reminderAccess,
+        onRequestAccess = onRequestAccess,
         modifier = modifier
     )
 }
@@ -127,6 +133,8 @@ fun RoutineEditorContent(
     onCarryOverToggled: (Boolean) -> Unit,
     onReminderTimeChanged: (LocalTime?) -> Unit,
     onSaveClick: () -> Unit,
+    reminderAccess: ReminderAccess,
+    onRequestAccess: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showTimePicker by remember { mutableStateOf(false) }
@@ -579,6 +587,9 @@ fun RoutineEditorContent(
 
                 }
 
+                if (uiState.reminderTime != null) {
+                    ReminderStatus(reminderAccess, onRequestAccess)
+                }
                 // Reminder Time Picker
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -650,7 +661,9 @@ private fun RoutineEditorContentPreview() {
             onStartDateChanged = {},
             onCarryOverToggled = {},
             onReminderTimeChanged = {},
-            onSaveClick = {}
+            onSaveClick = {},
+            reminderAccess = ReminderAccess.NOTIFICATIONS,
+            onRequestAccess = {}
         )
     }
 }

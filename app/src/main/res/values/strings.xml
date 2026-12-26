@@ -45,6 +45,17 @@
     <string name="label_no_reminder">No reminder set</string>
     <string name="label_select_time">Select Time</string>
     <string name="label_clear_time">Clear Time</string>
+    <string name="reminder_channel">Routine reminders</string>
+    <string name="reminder_body">Open your agenda to log your progress.</string>
+    <string name="reminder_needs_notifications">Allow notifications to receive routine reminders. Your times stay saved if you decline.</string>
+    <string name="reminder_allow_notifications">Allow notifications</string>
+    <string name="reminder_needs_channel">Android has muted routine reminders. Turn this category on to receive them.</string>
+    <string name="reminder_channel_settings">Notification settings</string>
+    <string name="reminder_needs_alarms">Allow alarms and reminders so Android can notify you at the time you choose.</string>
+    <string name="reminder_allow_alarms">Allow alarms and reminders</string>
+    <string name="reminder_ready">Reminders are on for scheduled days. Completed routines are skipped.</string>
+    <string name="reminder_paused">Reminders are paused. Your times are saved. Turn reminders back on in Settings.</string>
+    <string name="reminder_settings_unavailable">Open Android settings and check the permissions for Routine Tracker.</string>
 
     <!-- Errors -->
     <string name="error_title_empty">Title cannot be blank</string>

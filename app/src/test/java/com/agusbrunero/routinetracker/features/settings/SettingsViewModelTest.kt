@@ -24,6 +24,9 @@ class SettingsViewModelTest {
         every { repository.userPreferencesFlow } returns preferences
         coEvery { repository.setName(any()) } coAnswers { preferences.value = preferences.value.copy(name = firstArg()) }
         coEvery { repository.setLanguage(any()) } coAnswers { preferences.value = preferences.value.copy(language = firstArg()) }
+        coEvery { repository.setNotificationsEnabled(any()) } coAnswers {
+            preferences.value = preferences.value.copy(notificationsEnabled = firstArg())
+        }
         coEvery { repository.setUseDarkMode(any()) } coAnswers {
             val selection = firstArg<Boolean?>()
             preferences.value = preferences.value.copy(useDarkMode = selection ?: false, hasThemePreference = selection != null)
@@ -49,6 +52,9 @@ class SettingsViewModelTest {
             advanceUntilIdle()
             assertFalse(requireNotNull(expectMostRecentItem().preferences).hasThemePreference)
             coVerify { repository.setUseDarkMode(null) }
+            vm.setNotificationsEnabled(false)
+            advanceUntilIdle()
+            assertFalse(requireNotNull(expectMostRecentItem().preferences).notificationsEnabled)
         }
     }
     @Test fun failedSaveKeepsStoredPreferencesAndCanRetry() = runTest(dispatcher) {

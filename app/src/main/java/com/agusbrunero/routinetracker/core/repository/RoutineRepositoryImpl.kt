@@ -4,6 +4,7 @@ import com.agusbrunero.routinetracker.core.database.dao.RoutineDao
 import com.agusbrunero.routinetracker.core.database.entity.toEntity
 import com.agusbrunero.routinetracker.core.database.entity.toExternalModel
 import com.agusbrunero.routinetracker.core.model.Routine
+import com.agusbrunero.routinetracker.core.notifications.ReminderScheduler
 import com.agusbrunero.routinetracker.core.util.IoDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +16,7 @@ import javax.inject.Singleton
 @Singleton
 class RoutineRepositoryImpl @Inject constructor(
     private val routineDao: RoutineDao,
+    private val reminders: ReminderScheduler,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : RoutineRepository {
 
@@ -50,19 +52,25 @@ class RoutineRepositoryImpl @Inject constructor(
 
     override suspend fun upsertRoutine(routine: Routine): Long {
         return withContext(ioDispatcher) {
-            routineDao.upsertRoutine(routine.toEntity())
+            val result = routineDao.upsertRoutine(routine.toEntity())
+            // Room returns -1 for an update.
+            val id = routine.id.takeIf { it > 0 } ?: result
+            reminders.refresh(changedId = id)
+            id
         }
     }
 
     override suspend fun archiveRoutine(id: Long) {
         withContext(ioDispatcher) {
             routineDao.archiveRoutine(id)
+            reminders.refresh(changedId = id)
         }
     }
 
     override suspend fun deleteRoutine(id: Long) {
         withContext(ioDispatcher) {
             routineDao.deleteRoutine(id)
+            reminders.refresh(changedId = id)
         }
     }
 }

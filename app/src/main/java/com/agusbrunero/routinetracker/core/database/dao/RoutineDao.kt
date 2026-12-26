@@ -24,6 +24,9 @@ interface RoutineDao {
     @Query("SELECT * FROM routines WHERE is_archived = 0")
     suspend fun getAllActiveRoutinesOneShot(): List<RoutineEntity>
 
+    @Query("SELECT * FROM routines WHERE is_archived = 0 AND reminder_time IS NOT NULL")
+    suspend fun getActiveReminders(): List<RoutineEntity>
+
     @Upsert
     suspend fun upsertRoutine(routine: RoutineEntity): Long
 

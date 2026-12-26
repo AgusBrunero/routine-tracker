@@ -18,6 +18,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 import com.agusbrunero.routinetracker.R
+import com.agusbrunero.routinetracker.core.notifications.ReminderAccess
 import com.agusbrunero.routinetracker.core.ui.Dimensions
 import com.agusbrunero.routinetracker.features.agenda.AgendaScreen
 import com.agusbrunero.routinetracker.features.routines.editor.RoutineEditorScreen
@@ -43,7 +44,8 @@ private enum class MainDestination(val route: String, val label: Int, val icon: 
 }
 
 @Composable
-fun RoutineTrackerNavGraph(modifier: Modifier = Modifier,
+fun RoutineTrackerNavGraph(reminderAccess: ReminderAccess, onRequestAccess: () -> Unit,
+    modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     startDestination: String = RoutineDestinations.AGENDA_ROUTE) {
     val onNavigate: (String) -> Unit = { destination ->
@@ -70,11 +72,19 @@ fun RoutineTrackerNavGraph(modifier: Modifier = Modifier,
             MainDestinationLayout(RoutineDestinations.ANALYTICS_ROUTE, onNavigate) { AnalyticsPlaceholder() }
         }
         composable(RoutineDestinations.SETTINGS_ROUTE) {
-            MainDestinationLayout(RoutineDestinations.SETTINGS_ROUTE, onNavigate) { SettingsScreen() }
+            MainDestinationLayout(RoutineDestinations.SETTINGS_ROUTE, onNavigate) {
+                SettingsScreen(reminderAccess, onRequestAccess)
+            }
         }
         composable(RoutineDestinations.ROUTINE_EDITOR_ROUTE, arguments = listOf(
             navArgument("routineId") { type = NavType.LongType; defaultValue = 0L }
-        )) { RoutineEditorScreen(onBackClick = { navController.popBackStack() }) }
+        )) {
+            RoutineEditorScreen(
+                onBackClick = { navController.popBackStack() },
+                reminderAccess = reminderAccess,
+                onRequestAccess = onRequestAccess
+            )
+        }
     }
 }
 

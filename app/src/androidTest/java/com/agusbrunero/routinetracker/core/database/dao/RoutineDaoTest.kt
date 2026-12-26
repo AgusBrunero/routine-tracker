@@ -17,6 +17,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import java.time.LocalTime
 
 @RunWith(AndroidJUnit4::class)
 class RoutineDaoTest {
@@ -64,5 +65,10 @@ class RoutineDaoTest {
         assertNotNull(loaded)
         assertEquals("Morning Meditation", loaded?.title)
         assertEquals(ValueType.CHECKBOX, loaded?.valueType)
+        assertEquals(emptyList<Long>(), routineDao.getActiveReminders().map { it.id })
+        routineDao.upsertRoutine(entity.copy(id = id, reminderTime = LocalTime.NOON))
+        assertEquals(listOf(id), routineDao.getActiveReminders().map { it.id })
+        routineDao.archiveRoutine(id)
+        assertEquals(emptyList<Long>(), routineDao.getActiveReminders().map { it.id })
     }
 }

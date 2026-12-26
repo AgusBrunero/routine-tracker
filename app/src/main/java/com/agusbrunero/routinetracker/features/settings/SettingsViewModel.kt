@@ -37,6 +37,7 @@ class SettingsViewModel @Inject constructor(private val repository: UserPreferen
     fun setName(name: String) = save { repository.setName(name) }
     fun setLanguage(language: String) = save { repository.setLanguage(language) }
     fun setDarkMode(dark: Boolean?) = save { repository.setUseDarkMode(dark) }
+    fun setNotificationsEnabled(enabled: Boolean) = save { repository.setNotificationsEnabled(enabled) }
     fun retryLoad() { error.value = false; retry.value += 1 }
 
     private fun save(action: suspend () -> Unit) {

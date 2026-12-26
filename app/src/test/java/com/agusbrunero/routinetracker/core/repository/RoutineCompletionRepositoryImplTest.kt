@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.agusbrunero.routinetracker.core.database.dao.RoutineCompletionDao
 import com.agusbrunero.routinetracker.core.database.entity.toEntity
 import com.agusbrunero.routinetracker.core.model.RoutineCompletion
+import com.agusbrunero.routinetracker.core.notifications.AndroidReminders
 import io.mockk.*
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -15,7 +16,8 @@ import java.time.LocalDate
 class RoutineCompletionRepositoryImplTest {
     private val dao = mockk<RoutineCompletionDao>(relaxed = true)
     private val dispatcher = StandardTestDispatcher()
-    private val repository = RoutineCompletionRepositoryImpl(dao, dispatcher)
+    private val reminders = mockk<AndroidReminders>(relaxed = true)
+    private val repository = RoutineCompletionRepositoryImpl(dao, reminders, dispatcher)
     private val date = LocalDate.of(2026, 9, 10)
     private val entry = RoutineCompletion(routineId = 1, date = date, isCompleted = true)
 
@@ -33,6 +35,14 @@ class RoutineCompletionRepositoryImplTest {
         repository.deleteCompletion(1, date)
         coVerify { dao.saveCompletion(entry.toEntity()) }
         coVerify { dao.deleteCompletion(1, date) }
+    }
+    @Test fun dismissesOnlyCompletedEntriesForToday() = runTest(dispatcher) {
+        val today = LocalDate.now()
+        repository.upsertCompletion(entry.copy(date = today.minusDays(1)))
+        repository.upsertCompletion(entry.copy(date = today, isCompleted = false))
+        verify(exactly = 0) { reminders.dismiss(any()) }
+        repository.upsertCompletion(entry.copy(date = today))
+        verify(exactly = 1) { reminders.dismiss(1) }
     }
     @Test fun mapsOneShotReads() = runTest(dispatcher) {
         coEvery { dao.getCompletionsForDateOneShot(date) } returns listOf(entry.toEntity())

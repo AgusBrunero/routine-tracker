@@ -4,6 +4,7 @@ import com.agusbrunero.routinetracker.core.database.dao.RoutineCompletionDao
 import com.agusbrunero.routinetracker.core.database.entity.toEntity
 import com.agusbrunero.routinetracker.core.database.entity.toExternalModel
 import com.agusbrunero.routinetracker.core.model.RoutineCompletion
+import com.agusbrunero.routinetracker.core.notifications.AndroidReminders
 import com.agusbrunero.routinetracker.core.util.IoDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,7 @@ import javax.inject.Singleton
 @Singleton
 class RoutineCompletionRepositoryImpl @Inject constructor(
     private val completionDao: RoutineCompletionDao,
+    private val reminders: AndroidReminders,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : RoutineCompletionRepository {
 
@@ -57,7 +59,11 @@ class RoutineCompletionRepositoryImpl @Inject constructor(
 
     override suspend fun upsertCompletion(completion: RoutineCompletion): Long {
         return withContext(ioDispatcher) {
-            completionDao.saveCompletion(completion.toEntity())
+            val result = completionDao.saveCompletion(completion.toEntity())
+            if (completion.isCompleted && completion.date == LocalDate.now()) {
+                reminders.dismiss(completion.routineId)
+            }
+            result
         }
     }
 
