@@ -1,5 +1,9 @@
 package com.agusbrunero.routinetracker.features.agenda
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.agusbrunero.routinetracker.R
+
 import androidx.compose.ui.test.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -12,6 +16,7 @@ import java.time.LocalDate
 
 class AgendaScreenTest {
     @get:Rule val compose = createComposeRule()
+    private val context = ApplicationProvider.getApplicationContext<Context>()
     private val date = LocalDate.of(2026, 9, 10)
     private fun item(type: ValueType) = AgendaItem(Routine(id = 1, title = "Read",
         valueType = type, recurrenceType = RecurrenceType.DAYS_OF_WEEK), null, date)
@@ -27,7 +32,7 @@ class AgendaScreenTest {
         compose.runOnIdle { assertTrue(checked) }
         // Stateless content keeps the Room-provided state until a new state is delivered.
         compose.onNodeWithContentDescription("Read").assertIsOff()
-        compose.onNodeWithContentDescription("Next day").performClick()
+        compose.onNodeWithContentDescription(context.getString(R.string.agenda_next_day)).performClick()
         compose.runOnIdle { assertEquals(date.plusDays(1), selected) }
     }
 
@@ -39,9 +44,9 @@ class AgendaScreenTest {
                 .copy(routine = item(ValueType.RATING).routine.copy(id = 2))), false),
                 {}, {}, { _, _ -> }, { opened = true }, { _, rating -> selected = rating }, {}, {}, {})
         } }
-        compose.onNodeWithText("Log value").performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.agenda_log_value)).performScrollTo().performClick()
         compose.runOnIdle { assertTrue(opened) }
-        compose.onNodeWithText("Good").performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.rating_good)).performScrollTo().performClick()
         compose.runOnIdle { assertEquals(RatingLevel.GOOD, selected) }
     }
 
@@ -54,13 +59,13 @@ class AgendaScreenTest {
                     { _, _ -> }, {}, { _, _ -> }, {}, {}, {})
             }
         }
-        compose.onNodeWithText("Today").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Previous day").performClick()
-        compose.onNodeWithText("Today").assertIsDisplayed().performClick()
-        compose.onNodeWithText("Today").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Next day").performClick()
-        compose.onNodeWithText("Today").assertIsDisplayed().performClick()
-        compose.onNodeWithText("Today").assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.agenda_today)).assertDoesNotExist()
+        compose.onNodeWithContentDescription(context.getString(R.string.agenda_previous_day)).performClick()
+        compose.onNodeWithText(context.getString(R.string.agenda_today)).assertIsDisplayed().performClick()
+        compose.onNodeWithText(context.getString(R.string.agenda_today)).assertDoesNotExist()
+        compose.onNodeWithContentDescription(context.getString(R.string.agenda_next_day)).performClick()
+        compose.onNodeWithText(context.getString(R.string.agenda_today)).assertIsDisplayed().performClick()
+        compose.onNodeWithText(context.getString(R.string.agenda_today)).assertDoesNotExist()
     }
 
     @Test fun completedTasksAreBelowPendingAndCanBeHiddenAndShown() {
@@ -81,12 +86,12 @@ class AgendaScreenTest {
         val pendingBounds = compose.onNodeWithText("Pending task").fetchSemanticsNode().boundsInRoot
         val completedBounds = compose.onNodeWithText("Finished task").fetchSemanticsNode().boundsInRoot
         assertTrue(pendingBounds.top < completedBounds.top)
-        compose.onNodeWithText("Completed").performTouchInput { click(centerLeft + androidx.compose.ui.geometry.Offset(10f, 0f)) }
+        compose.onNodeWithText(context.getString(R.string.agenda_completed)).performTouchInput { click(centerLeft + androidx.compose.ui.geometry.Offset(10f, 0f)) }
         compose.onNodeWithText("Finished task").assertDoesNotExist()
         compose.onNodeWithText("Pending task").assertIsDisplayed()
-        compose.onNodeWithText("Completed").performTouchInput { click(center) }
+        compose.onNodeWithText(context.getString(R.string.agenda_completed)).performTouchInput { click(center) }
         compose.onNodeWithText("Finished task").assertIsDisplayed()
-        compose.onNodeWithText("Completed").performTouchInput {
+        compose.onNodeWithText(context.getString(R.string.agenda_completed)).performTouchInput {
             click(centerRight - androidx.compose.ui.geometry.Offset(10f, 0f))
         }
         compose.onNodeWithText("Finished task").assertDoesNotExist()
@@ -132,6 +137,6 @@ class AgendaScreenTest {
         compose.setContent { RoutineTrackerTheme {
             AgendaContent(AgendaUiState(date, isLoading = false), {}, {}, { _, _ -> }, {}, { _, _ -> }, {}, {}, {})
         } }
-        compose.onNodeWithText("No routines scheduled for this date.").assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.agenda_empty)).assertIsDisplayed()
     }
 }

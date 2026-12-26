@@ -1,5 +1,9 @@
 package com.agusbrunero.routinetracker.features.routines.list
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.agusbrunero.routinetracker.R
+
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -9,6 +13,7 @@ import org.junit.Test
 
 class RoutineListScreenTest {
     @get:Rule val compose = createComposeRule()
+    private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test fun swipeLeftOpensArchivedAndSwipeRightReturnsToActive() {
         compose.setContent {
@@ -18,14 +23,14 @@ class RoutineListScreenTest {
                     { tab = it }, {}, {}, {}, {})
             }
         }
-        compose.onNodeWithText("Active").assertIsSelected()
+        compose.onNodeWithText(context.getString(R.string.tab_active)).assertIsSelected()
         compose.onNodeWithTag("routine_list_content").performTouchInput { swipeLeft() }
-        compose.onNodeWithText("Archived").assertIsSelected()
+        compose.onNodeWithText(context.getString(R.string.tab_archived)).assertIsSelected()
         compose.onNodeWithTag("routine_list_content").performTouchInput { swipeLeft() }
-        compose.onNodeWithText("Archived").assertIsSelected()
+        compose.onNodeWithText(context.getString(R.string.tab_archived)).assertIsSelected()
         compose.onNodeWithTag("routine_list_content").performTouchInput { swipeRight() }
-        compose.onNodeWithText("Active").assertIsSelected()
+        compose.onNodeWithText(context.getString(R.string.tab_active)).assertIsSelected()
         compose.onNodeWithTag("routine_list_content").performTouchInput { swipeRight() }
-        compose.onNodeWithText("Active").assertIsSelected()
+        compose.onNodeWithText(context.getString(R.string.tab_active)).assertIsSelected()
     }
 }

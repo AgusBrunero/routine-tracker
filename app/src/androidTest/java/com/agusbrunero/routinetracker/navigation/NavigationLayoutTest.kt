@@ -1,5 +1,9 @@
 package com.agusbrunero.routinetracker.navigation
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.agusbrunero.routinetracker.R
+
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
@@ -17,6 +21,7 @@ import org.junit.Test
 
 class NavigationLayoutTest {
     @get:Rule val compose = createComposeRule()
+    private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test fun outgoingRoutineFabKeepsItsPositionUntilDestinationLeaves() {
         compose.setContent { RoutineTrackerTheme {
@@ -41,7 +46,7 @@ class NavigationLayoutTest {
         compose.mainClock.advanceTimeBy(400)
         compose.mainClock.autoAdvance = true
         compose.onNodeWithTag("new_routine").assertDoesNotExist()
-        compose.onNodeWithText("Routines").assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.routine_list_title)).assertDoesNotExist()
         compose.onNodeWithTag("editor").assertIsDisplayed()
     }
 }
