@@ -26,8 +26,8 @@ object DatabaseModule {
             RoutineTrackerDatabase::class.java,
             RoutineTrackerDatabase.DATABASE_NAME
         )
-        .fallbackToDestructiveMigration()
-        .build()
+            .addMigrations(RoutineTrackerDatabase.MIGRATION_1_2)
+            .build()
     }
 
     @Provides

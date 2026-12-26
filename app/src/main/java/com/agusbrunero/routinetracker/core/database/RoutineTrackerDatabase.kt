@@ -3,6 +3,8 @@ package com.agusbrunero.routinetracker.core.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.agusbrunero.routinetracker.core.database.converter.Converters
 import com.agusbrunero.routinetracker.core.database.dao.RoutineCompletionDao
 import com.agusbrunero.routinetracker.core.database.dao.RoutineDao
@@ -24,5 +26,11 @@ abstract class RoutineTrackerDatabase : RoomDatabase() {
 
     companion object {
         const val DATABASE_NAME = "routine_tracker.db"
+
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE routines ADD COLUMN day_of_year TEXT")
+            }
+        }
     }
 }
