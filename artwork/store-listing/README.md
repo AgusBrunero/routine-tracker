@@ -12,4 +12,4 @@ Five final PNG assets, generated with the built-in image_gen tool and exported a
 
 The icon combines a repeating loop with a checkmark. The campaign uses cobalt blue, white, and dark navy, with angled Android phones based on the supplied screenshots. Marketing copy covers routine management, checkbox/numeric/rating logging, and personalization. The phone mockups are AI-generated representations of the reference screens.
 
-These are standalone store-listing assets; the Android launcher resources and app code have not been replaced.
+The Android launcher now uses this same loop/checkmark design. Run `export-launcher.ps1` to regenerate density-specific launcher PNGs and the transparent adaptive foreground from `app-icon.png`. The adaptive foreground also supplies the monochrome icon for themed launchers; its mark fits inside the adaptive safe zone. The blue background is defined in `app/src/main/res/drawable/ic_launcher_background.xml`. Both manifest icon entries use these resources.
