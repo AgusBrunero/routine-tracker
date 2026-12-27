@@ -8,12 +8,9 @@
     <string name="empty_active_routines">No active routines yet.\nTap + to create your first routine!</string>
     <string name="empty_archived_routines">No archived routines.</string>
     <string name="add_routine_content_description">Create Routine</string>
+    <string name="routine_options">Options for %1$s</string>
     <string name="delete_routine_dialog_title">Delete Routine</string>
     <string name="delete_routine_dialog_message">Are you sure you want to delete \"%1$s\"? This action cannot be undone.</string>
-    <string name="routine_archived_message">Routine archived</string>
-    <string name="routine_unarchived_message">Routine restored</string>
-    <string name="routine_deleted_message">Routine deleted</string>
-    <string name="routine_saved_message">Routine saved successfully</string>
 
     <!-- Routine Actions -->
     <string name="action_edit">Edit</string>
@@ -37,7 +34,7 @@
     <string name="label_day_of_month">Select day</string>
     <string name="label_day_of_year_month">Month</string>
     <string name="label_day_of_year_day">Day</string>
-    <string name="label_every_n_days">Every N days (1-365)</string>
+    <string name="label_every_n_days">Every N days (1–365)</string>
     <string name="label_start_date">Start Date / Date</string>
     <string name="label_carry_over">Carry Over Uncompleted Tasks</string>
     <string name="label_carry_over_summary">Rollover incomplete tasks to the next day\'s agenda</string>
@@ -60,7 +57,6 @@
     <!-- Errors -->
     <string name="error_title_empty">Title cannot be blank</string>
     <string name="error_target_invalid">Please enter a valid positive number for target value</string>
-    <string name="error_day_of_month_invalid">Day of month must be between 1 and 31</string>
     <string name="error_days_of_week_empty">Select at least one day of the week</string>
     <string name="error_every_n_days_invalid">Number of days must be between 1 and 365</string>
 
@@ -114,7 +110,6 @@
     <string name="agenda_retry">Retry</string>
     <string name="agenda_carried_from">Carried over from %1$s</string>
     <string name="agenda_completed">Completed</string>
-    <string name="agenda_pending">Pending</string>
     <string name="agenda_not_logged">No value logged</string>
     <string name="agenda_numeric_value">%1$s %2$s</string>
     <string name="agenda_target">Target: %1$s %2$s</string>

@@ -31,7 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.agusbrunero.routinetracker.core.ui.Dimensions
 import com.agusbrunero.routinetracker.R
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.Routine
@@ -54,10 +54,10 @@ fun RoutineCard(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = Dimensions.cardElevation)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(Dimensions.medium)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -74,7 +74,7 @@ fun RoutineCard(
                 IconButton(onClick = { menuExpanded = true }) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = stringResource(R.string.add_routine_content_description)
+                        contentDescription = stringResource(R.string.routine_options, routine.title)
                     )
                 }
 
@@ -112,7 +112,7 @@ fun RoutineCard(
             }
 
             if (!routine.description.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(Dimensions.extraSmall))
                 Text(
                     text = routine.description,
                     style = MaterialTheme.typography.bodyMedium,
@@ -120,17 +120,17 @@ fun RoutineCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Dimensions.compact))
 
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(Dimensions.small),
+                verticalArrangement = Arrangement.spacedBy(Dimensions.extraSmall)
             ) {
                 // Value Type Chip
                 val valueTypeLabel = when (routine.valueType) {
                     ValueType.CHECKBOX -> stringResource(R.string.value_type_checkbox)
                     ValueType.NUMERIC -> {
-                        val targetStr = routine.targetValue?.let { if (it % 1f == 0f) it.toInt().toString() else it.toString() } ?: ""
+                        val targetStr = routine.targetValue?.toString()?.removeSuffix(".0").orEmpty()
                         val unitStr = routine.unit ?: ""
                         "${stringResource(R.string.value_type_numeric)}: $targetStr $unitStr".trim()
                     }
@@ -197,7 +197,7 @@ private fun RoutineCardPreview() {
             onEditClick = {},
             onArchiveToggleClick = {},
             onDeleteClick = {},
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(Dimensions.medium)
         )
     }
 }

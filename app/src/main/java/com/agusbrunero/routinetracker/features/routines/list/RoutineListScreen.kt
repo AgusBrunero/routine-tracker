@@ -36,7 +36,7 @@ import com.agusbrunero.routinetracker.core.ui.navigateOnHorizontalSwipe
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.agusbrunero.routinetracker.core.ui.Dimensions
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agusbrunero.routinetracker.R
@@ -85,8 +85,7 @@ fun RoutineListContent(
 ) {
     var routineToDelete by remember { mutableStateOf<Routine?>(null) }
 
-    if (routineToDelete != null) {
-        val targetRoutine = routineToDelete!!
+    routineToDelete?.let { targetRoutine ->
         AlertDialog(
             onDismissRequest = { routineToDelete = null },
             title = { Text(stringResource(R.string.delete_routine_dialog_title)) },
@@ -179,7 +178,7 @@ fun RoutineListContent(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(32.dp),
+                            .padding(Dimensions.extraLarge),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -196,7 +195,7 @@ fun RoutineListContent(
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp)
+                        contentPadding = PaddingValues(Dimensions.medium)
                     ) {
                         items(
                             items = currentList,
@@ -207,7 +206,7 @@ fun RoutineListContent(
                                 onEditClick = onEditRoutineClick,
                                 onArchiveToggleClick = onArchiveToggleClick,
                                 onDeleteClick = { routineToDelete = it },
-                                modifier = Modifier.padding(bottom = 12.dp)
+                                modifier = Modifier.padding(bottom = Dimensions.compact)
                             )
                         }
                     }

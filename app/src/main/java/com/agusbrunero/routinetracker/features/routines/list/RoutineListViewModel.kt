@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -22,20 +21,17 @@ class RoutineListViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _selectedTab = MutableStateFlow(RoutineListTab.ACTIVE)
-    private val _userMessage = MutableStateFlow<String?>(null)
 
     val uiState: StateFlow<RoutineListUiState> = combine(
         routineRepository.getActiveRoutines(),
         routineRepository.getArchivedRoutines(),
-        _selectedTab,
-        _userMessage
-    ) { active, archived, tab, message ->
+        _selectedTab
+    ) { active, archived, tab ->
         RoutineListUiState(
             activeRoutines = active,
             archivedRoutines = archived,
             selectedTab = tab,
-            isLoading = false,
-            userMessage = message
+            isLoading = false
         )
     }.stateIn(
         scope = viewModelScope,
@@ -66,9 +62,5 @@ class RoutineListViewModel @Inject constructor(
         viewModelScope.launch(ioDispatcher) {
             routineRepository.deleteRoutine(id)
         }
-    }
-
-    fun userMessageShown() {
-        _userMessage.update { null }
     }
 }

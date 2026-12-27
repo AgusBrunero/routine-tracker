@@ -157,6 +157,50 @@ class RoutineEditorViewModelTest {
     }
 
     @Test
+    fun editingReminderKeepsArchivedStateDatesAndCreationOrder() = runTest(testDispatcher) {
+        val archived = existingRoutine.copy(
+            isArchived = true, createdAt = 1234, endDate = existingRoutine.startDate.plusDays(4)
+        )
+        coEvery { routineRepository.getRoutineByIdOneShot(42L) } returns archived
+        val vm = RoutineEditorViewModel(routineRepository, SavedStateHandle(mapOf("routineId" to 42L)), testDispatcher)
+        testDispatcher.scheduler.advanceUntilIdle()
+        vm.onReminderTimeChanged(LocalTime.NOON)
+        vm.saveRoutine()
+        vm.saveRoutine()
+        testDispatcher.scheduler.advanceUntilIdle()
+        coVerify(exactly = 1) { routineRepository.upsertRoutine(archived.copy(reminderTime = LocalTime.NOON)) }
+    }
+
+    @Test
+    fun validatesDecimalTargetAndAcceptsComma() = runTest(testDispatcher) {
+        val vm = RoutineEditorViewModel(routineRepository, SavedStateHandle(), testDispatcher)
+        vm.onTitleChanged("Water")
+        vm.onValueTypeChanged(ValueType.NUMERIC)
+        for (invalid in listOf("-1", "0", "NaN", "Infinity", "1,2,3")) {
+            vm.onTargetValueChanged(invalid)
+            vm.saveRoutine()
+            assertTrue(vm.uiState.value.targetError)
+        }
+        vm.onTargetValueChanged("2,5")
+        vm.saveRoutine()
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertFalse(vm.uiState.value.targetError)
+        coVerify(exactly = 1) { routineRepository.upsertRoutine(match { it.targetValue == 2.5f }) }
+    }
+
+    @Test
+    fun yearlyEditorAllowsLeapDayAndClampsLargerDays() = runTest(testDispatcher) {
+        val vm = RoutineEditorViewModel(routineRepository, SavedStateHandle(), testDispatcher)
+        vm.onTitleChanged("Leap day")
+        vm.onRecurrenceTypeChanged(RecurrenceType.YEARLY)
+        vm.onYearDayChanged(31)
+        vm.onYearMonthChanged(2)
+        vm.saveRoutine()
+        testDispatcher.scheduler.advanceUntilIdle()
+        coVerify { routineRepository.upsertRoutine(match { it.dayOfYear == MonthDay.of(2, 29) }) }
+    }
+
+    @Test
     fun saveRoutine_yearlyType_setsDayOfYear() = runTest(testDispatcher) {
         coEvery { routineRepository.upsertRoutine(any()) } returns 101L
         val savedStateHandle = SavedStateHandle()

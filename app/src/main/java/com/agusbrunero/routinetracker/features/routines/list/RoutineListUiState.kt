@@ -11,6 +11,5 @@ data class RoutineListUiState(
     val activeRoutines: List<Routine> = emptyList(),
     val archivedRoutines: List<Routine> = emptyList(),
     val selectedTab: RoutineListTab = RoutineListTab.ACTIVE,
-    val isLoading: Boolean = true,
-    val userMessage: String? = null
+    val isLoading: Boolean = true
 )

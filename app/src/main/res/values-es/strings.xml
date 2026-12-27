@@ -6,12 +6,9 @@
     <string name="empty_active_routines">Todavía no hay rutinas activas.\n¡Tocá + para crear tu primera rutina!</string>
     <string name="empty_archived_routines">No hay rutinas archivadas.</string>
     <string name="add_routine_content_description">Crear rutina</string>
+    <string name="routine_options">Opciones de %1$s</string>
     <string name="delete_routine_dialog_title">Eliminar rutina</string>
     <string name="delete_routine_dialog_message">¿Querés eliminar \"%1$s\"? Esta acción no se puede deshacer.</string>
-    <string name="routine_archived_message">Rutina archivada</string>
-    <string name="routine_unarchived_message">Rutina restaurada</string>
-    <string name="routine_deleted_message">Rutina eliminada</string>
-    <string name="routine_saved_message">Rutina guardada</string>
     <string name="action_edit">Editar</string>
     <string name="action_archive">Archivar</string>
     <string name="action_unarchive">Restaurar</string>
@@ -52,7 +49,6 @@
     <string name="label_clear_time">Quitar hora</string>
     <string name="error_title_empty">El título no puede estar vacío</string>
     <string name="error_target_invalid">Ingresá un número positivo válido como objetivo</string>
-    <string name="error_day_of_month_invalid">El día del mes debe estar entre 1 y 31</string>
     <string name="error_days_of_week_empty">Seleccioná al menos un día de la semana</string>
     <string name="error_every_n_days_invalid">La cantidad de días debe estar entre 1 y 365</string>
     <string name="value_type_checkbox">Checkbox</string>
@@ -95,7 +91,6 @@
     <string name="agenda_retry">Reintentar</string>
     <string name="agenda_carried_from">Pendiente del %1$s</string>
     <string name="agenda_completed">Completadas</string>
-    <string name="agenda_pending">Pendiente</string>
     <string name="agenda_not_logged">Sin registro</string>
     <string name="agenda_numeric_value">%1$s %2$s</string>
     <string name="agenda_target">Objetivo: %1$s %2$s</string>
@@ -126,6 +121,6 @@
     <string name="schedule_monthly_short">Mensualmente (día %1$d o último día del mes)</string>
     <string name="schedule_yearly">Anualmente (%1$s)</string>
     <string name="schedule_once">Una sola vez (%1$s)</string>
-    <plurals name="schedule_interval"><item quantity="one">Cada %1$d día</item><item quantity="other">Cada %1$d días</item></plurals>
+    <plurals name="schedule_interval"><item quantity="one">Cada %1$d día</item><item quantity="many">Cada %1$d días</item><item quantity="other">Cada %1$d días</item></plurals>
     <string name="theme_automatic">Automático</string>
 </resources>

@@ -27,7 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import com.agusbrunero.routinetracker.core.ui.Dimensions
 import com.agusbrunero.routinetracker.ui.theme.RoutineTrackerTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -42,7 +42,7 @@ fun <T> WheelPicker(
     labelProvider: (T) -> String,
     modifier: Modifier = Modifier,
     visibleItemsCount: Int = 3,
-    itemHeight: Dp = 44.dp
+    itemHeight: Dp = Dimensions.wheelItemHeight
 ) {
     val lazyListState = rememberLazyListState()
     val flingBehavior = rememberSnapFlingBehavior(lazyListState = lazyListState)
@@ -142,7 +142,7 @@ fun <T> WheelPicker(
 @Composable
 private fun WheelPickerPreview() {
     RoutineTrackerTheme {
-        Surface(modifier = Modifier.padding(16.dp)) {
+        Surface(modifier = Modifier.padding(Dimensions.medium)) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 WheelPicker(
                     items = (1..31).toList(),

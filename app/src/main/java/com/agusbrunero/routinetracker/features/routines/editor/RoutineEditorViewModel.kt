@@ -33,9 +33,7 @@ class RoutineEditorViewModel @Inject constructor(
     val uiState: StateFlow<RoutineEditorUiState> = _uiState.asStateFlow()
 
     init {
-        if (routineIdArg != null && routineIdArg > 0) {
-            loadExistingRoutine(routineIdArg)
-        }
+        routineIdArg?.let(::loadExistingRoutine)
     }
 
     private fun loadExistingRoutine(id: Long) {
@@ -49,13 +47,11 @@ class RoutineEditorViewModel @Inject constructor(
 
                 _uiState.update {
                     it.copy(
-                        routineId = routine.id,
+                        original = routine,
                         title = routine.title,
                         description = routine.description ?: "",
                         valueType = routine.valueType,
-                        targetValue = routine.targetValue?.let { valFloat ->
-                            if (valFloat % 1f == 0f) valFloat.toInt().toString() else valFloat.toString()
-                        } ?: "",
+                        targetValue = routine.targetValue?.toString()?.removeSuffix(".0").orEmpty(),
                         unit = routine.unit ?: "",
                         recurrenceType = routine.recurrenceType,
                         daysOfWeekBitmask = routine.daysOfWeekBitmask,
@@ -66,7 +62,6 @@ class RoutineEditorViewModel @Inject constructor(
                         startDate = routine.startDate,
                         carryOverEnabled = routine.carryOverEnabled,
                         reminderTime = routine.reminderTime,
-                        isEditing = true,
                         isLoading = false
                     )
                 }
@@ -90,11 +85,11 @@ class RoutineEditorViewModel @Inject constructor(
     }
 
     fun onValueTypeChanged(valueType: ValueType) {
-        _uiState.update { it.copy(valueType = valueType) }
+        _uiState.update { it.copy(valueType = valueType, targetError = false) }
     }
 
     fun onTargetValueChanged(target: String) {
-        _uiState.update { it.copy(targetValue = target) }
+        _uiState.update { it.copy(targetValue = target, targetError = false) }
     }
 
     fun onUnitChanged(unit: String) {
@@ -139,8 +134,7 @@ class RoutineEditorViewModel @Inject constructor(
     fun onYearMonthChanged(month: Int) {
         if (month in 1..12) {
             _uiState.update { state ->
-                val maxDay = getMaxDaysForMonth(month)
-                val safeDay = if (state.yearDay > maxDay) maxDay else state.yearDay
+                val safeDay = state.yearDay.coerceAtMost(java.time.Month.of(month).maxLength())
                 state.copy(yearMonth = month, yearDay = safeDay)
             }
         }
@@ -148,8 +142,7 @@ class RoutineEditorViewModel @Inject constructor(
 
     fun onYearDayChanged(day: Int) {
         _uiState.update { state ->
-            val maxDay = getMaxDaysForMonth(state.yearMonth)
-            if (day in 1..maxDay) {
+            if (day in 1..state.maxYearDay) {
                 state.copy(yearDay = day)
             } else {
                 state
@@ -171,34 +164,31 @@ class RoutineEditorViewModel @Inject constructor(
 
     fun saveRoutine() {
         val currentState = _uiState.value
-        var hasError = false
-
-        if (currentState.title.blankOrEmpty()) {
-            _uiState.update { it.copy(titleError = true) }
-            hasError = true
+        if (currentState.isLoading || currentState.isSaving || currentState.isSaved) return
+        val target = currentState.targetValue.trim().replace(',', '.')
+        val parsedTargetValue = target.toFloatOrNull()?.takeIf { it.isFinite() && it > 0 }
+        val titleError = currentState.title.isBlank()
+        val targetError = currentState.valueType == ValueType.NUMERIC && target.isNotEmpty() && parsedTargetValue == null
+        val daysError = currentState.recurrenceType == RecurrenceType.DAYS_OF_WEEK && currentState.daysOfWeekBitmask == 0
+        val intervalError = currentState.recurrenceType == RecurrenceType.EVERY_N_DAYS &&
+            currentState.recurrenceInterval !in 1..365
+        if (titleError || targetError || daysError || intervalError) {
+            _uiState.update {
+                it.copy(titleError = titleError, targetError = targetError,
+                    daysOfWeekError = daysError, recurrenceIntervalError = intervalError)
+            }
+            return
         }
 
-        if (currentState.recurrenceType == RecurrenceType.DAYS_OF_WEEK && currentState.daysOfWeekBitmask == 0) {
-            _uiState.update { it.copy(daysOfWeekError = true) }
-            hasError = true
-        }
-
-        if (currentState.recurrenceType == RecurrenceType.EVERY_N_DAYS && currentState.recurrenceInterval !in 1..365) {
-            _uiState.update { it.copy(recurrenceIntervalError = true) }
-            hasError = true
-        }
-
-        if (hasError) return
-
-        val parsedTargetValue = currentState.targetValue.toFloatOrNull()
         val dayOfYear = if (currentState.recurrenceType == RecurrenceType.YEARLY) {
-            val maxDay = getMaxDaysForMonth(currentState.yearMonth)
-            val safeDay = if (currentState.yearDay > maxDay) maxDay else currentState.yearDay
-            MonthDay.of(currentState.yearMonth, safeDay)
+            MonthDay.of(currentState.yearMonth, currentState.yearDay)
         } else null
 
         val routineToSave = Routine(
-            id = currentState.routineId,
+            id = currentState.original?.id ?: 0,
+            createdAt = currentState.original?.createdAt ?: System.currentTimeMillis(),
+            isArchived = currentState.original?.isArchived ?: false,
+            endDate = currentState.original?.endDate,
             title = currentState.title.trim(),
             description = currentState.description.trim().ifEmpty { null },
             valueType = currentState.valueType,
@@ -220,14 +210,4 @@ class RoutineEditorViewModel @Inject constructor(
             _uiState.update { it.copy(isSaving = false, isSaved = true) }
         }
     }
-
-    private fun getMaxDaysForMonth(month: Int): Int {
-        return when (month) {
-            2 -> 28 // February capped at 28
-            4, 6, 9, 11 -> 30
-            else -> 31
-        }
-    }
-
-    private fun String.blankOrEmpty(): Boolean = this.trim().isEmpty()
 }

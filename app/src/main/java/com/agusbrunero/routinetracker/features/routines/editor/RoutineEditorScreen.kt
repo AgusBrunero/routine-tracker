@@ -56,7 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.agusbrunero.routinetracker.core.ui.Dimensions
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agusbrunero.routinetracker.R
@@ -224,10 +224,10 @@ fun RoutineEditorContent(
                 actions = {
                     IconButton(
                         onClick = onSaveClick,
-                        enabled = !uiState.isSaving
+                        enabled = !uiState.isSaving && !uiState.isLoading
                     ) {
                         if (uiState.isSaving) {
-                            CircularProgressIndicator(modifier = Modifier.padding(8.dp))
+                            CircularProgressIndicator(modifier = Modifier.padding(Dimensions.small))
                         } else {
                             Icon(
                                 imageVector = Icons.Default.Check,
@@ -258,8 +258,8 @@ fun RoutineEditorContent(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .padding(Dimensions.medium),
+                verticalArrangement = Arrangement.spacedBy(Dimensions.medium)
             ) {
                 // Title
                 OutlinedTextField(
@@ -292,7 +292,7 @@ fun RoutineEditorContent(
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Dimensions.small)
                 ) {
                     FilterChip(
                         selected = uiState.valueType == ValueType.CHECKBOX,
@@ -315,13 +315,17 @@ fun RoutineEditorContent(
                 if (uiState.valueType == ValueType.NUMERIC) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Dimensions.compact)
                     ) {
                         OutlinedTextField(
                             value = uiState.targetValue,
                             onValueChange = onTargetValueChanged,
                             label = { Text(stringResource(R.string.label_target_value)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            isError = uiState.targetError,
+                            supportingText = if (uiState.targetError) {
+                                { Text(stringResource(R.string.error_target_invalid)) }
+                            } else null,
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
@@ -409,15 +413,15 @@ fun RoutineEditorContent(
 
                 // 1) DAYS_OF_WEEK UI
                 if (uiState.recurrenceType == RecurrenceType.DAYS_OF_WEEK) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Dimensions.small)) {
                         Text(
                             text = stringResource(R.string.label_days_of_week),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(Dimensions.extraSmall),
+                            verticalArrangement = Arrangement.spacedBy(Dimensions.extraSmall)
                         ) {
                             val dayList = listOf(
                                 1 to R.string.day_mon,
@@ -449,7 +453,7 @@ fun RoutineEditorContent(
 
                 // 2) MONTHLY UI
                 if (uiState.recurrenceType == RecurrenceType.MONTHLY) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Dimensions.small)) {
                         Text(
                             text = stringResource(R.string.label_day_of_month),
                             style = MaterialTheme.typography.bodyMedium,
@@ -468,7 +472,7 @@ fun RoutineEditorContent(
                 if (uiState.recurrenceType == RecurrenceType.YEARLY) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Dimensions.medium)
                     ) {
                         val monthNames = remember {
                             mapOf<Int, Int>(
@@ -481,7 +485,7 @@ fun RoutineEditorContent(
                         val resolvedMonthNames: Map<Int, String> = monthNames.mapValues { (_, resId) ->
                             stringResource(resId)
                         }
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimensions.small)) {
                             Text(
                                 text = stringResource(R.string.label_day_of_year_month),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -495,12 +499,8 @@ fun RoutineEditorContent(
                             )
                         }
 
-                        val maxDays = when (uiState.yearMonth) {
-                            2 -> 28
-                            4, 6, 9, 11 -> 30
-                            else -> 31
-                        }
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val maxDays = uiState.maxYearDay
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimensions.small)) {
                             Text(
                                 text = stringResource(R.string.label_day_of_year_day),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -555,7 +555,7 @@ fun RoutineEditorContent(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Dimensions.small))
 
                 // Carry Over Switch
                 if (uiState.recurrenceType == RecurrenceType.ONE_TIME) {
@@ -576,14 +576,14 @@ fun RoutineEditorContent(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(Dimensions.medium))
                         Switch(
                             checked = uiState.carryOverEnabled,
                             onCheckedChange = onCarryOverToggled
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(Dimensions.small))
 
                 }
 
@@ -609,7 +609,7 @@ fun RoutineEditorContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Dimensions.extraSmall)) {
                         if (uiState.reminderTime != null) {
                             IconButton(onClick = { onReminderTimeChanged(null) }) {
                                 Icon(
