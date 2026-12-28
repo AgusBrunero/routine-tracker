@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.agusbrunero.routinetracker.core.ui.Dimensions
@@ -50,6 +51,7 @@ fun RoutineCard(
     onDeleteClick: (Routine) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val dialogContext = LocalContext.current
     var menuExpanded by remember { mutableStateOf(false) }
 
     Card(
@@ -83,7 +85,7 @@ fun RoutineCard(
                     onDismissRequest = { menuExpanded = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_edit)) },
+                        text = { Text(dialogContext.getString(R.string.action_edit)) },
                         onClick = {
                             menuExpanded = false
                             onEditClick(routine.id)
@@ -92,8 +94,8 @@ fun RoutineCard(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                if (routine.isArchived) stringResource(R.string.action_unarchive)
-                                else stringResource(R.string.action_archive)
+                                if (routine.isArchived) dialogContext.getString(R.string.action_unarchive)
+                                else dialogContext.getString(R.string.action_archive)
                             )
                         },
                         onClick = {
@@ -102,7 +104,7 @@ fun RoutineCard(
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_delete)) },
+                        text = { Text(dialogContext.getString(R.string.action_delete)) },
                         onClick = {
                             menuExpanded = false
                             onDeleteClick(routine)
@@ -144,7 +146,7 @@ fun RoutineCard(
                 // Recurrence Chip
                 AssistChip(
                     onClick = {},
-                    label = { Text(RecurrenceFormatter.formatRecurrence(androidx.compose.ui.platform.LocalContext.current, routine), style = MaterialTheme.typography.labelSmall) }
+                    label = { Text(RecurrenceFormatter.formatRecurrence(dialogContext, routine), style = MaterialTheme.typography.labelSmall) }
                 )
 
                 // Carry Over Badge

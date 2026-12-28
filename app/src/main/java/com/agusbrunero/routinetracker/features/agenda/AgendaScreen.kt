@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.ui.semantics.contentDescription
@@ -312,31 +313,36 @@ private val RatingLevel.labelResource: Int get() = when (this) {
 
 @Composable
 private fun NumericEntryDialog(item: AgendaItem, onDismiss: () -> Unit, onSave: (Float) -> Unit) {
+    val dialogContext = LocalContext.current
     var input by rememberSaveable(item.routine.id, item.originalDate.toString()) {
         mutableStateOf(item.completion?.numericValue?.toString().orEmpty())
     }
     val parsed = input.trim().replace(',', '.').toFloatOrNull()?.takeIf { it.isFinite() && it >= 0f }
     AlertDialog(onDismissRequest = onDismiss, title = { Text(item.routine.title) }, text = {
         OutlinedTextField(value = input, onValueChange = { input = it }, singleLine = true,
-            label = { Text(stringResource(R.string.agenda_value)) },
-            supportingText = { Text(stringResource(R.string.agenda_numeric_hint)) },
+            label = { Text(dialogContext.getString(R.string.agenda_value)) },
+            supportingText = { Text(dialogContext.getString(R.string.agenda_numeric_hint)) },
             isError = input.isNotEmpty() && parsed == null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
     }, confirmButton = {
-        TextButton(onClick = { parsed?.let(onSave) }, enabled = parsed != null) { Text(stringResource(R.string.action_save)) }
-    }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } })
+        TextButton(onClick = { parsed?.let(onSave) }, enabled = parsed != null) { Text(dialogContext.getString(R.string.action_save)) }
+    }, dismissButton = { TextButton(onClick = onDismiss) { Text(dialogContext.getString(R.string.action_cancel)) } })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AgendaDateDialog(date: LocalDate, onDismiss: () -> Unit, onSelect: (LocalDate) -> Unit) {
+    val dialogContext = LocalContext.current
+    val configuration = LocalConfiguration.current
     val picker = rememberDatePickerState(initialSelectedDateMillis = date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
     DatePickerDialog(onDismissRequest = onDismiss, confirmButton = {
         TextButton(enabled = picker.selectedDateMillis != null, onClick = {
             picker.selectedDateMillis?.let { onSelect(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
-        }) { Text(stringResource(R.string.action_save)) }
-    }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }) {
-        DatePicker(state = picker)
+        }) { Text(dialogContext.getString(R.string.action_save)) }
+    }, dismissButton = { TextButton(onClick = onDismiss) { Text(dialogContext.getString(R.string.action_cancel)) } }) {
+        CompositionLocalProvider(LocalContext provides dialogContext, LocalConfiguration provides configuration) {
+            DatePicker(state = picker)
+        }
     }
 }
 

@@ -53,6 +53,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -140,6 +143,9 @@ fun RoutineEditorContent(
     var showTimePicker by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
 
+    // Dialogs and popups have their own window, whose default locale can differ from the app's.
+    val dialogContext = LocalContext.current
+    val configuration = LocalConfiguration.current
     if (showTimePicker) {
         val initialHour = uiState.reminderTime?.hour ?: 8
         val initialMinute = uiState.reminderTime?.minute ?: 0
@@ -158,16 +164,18 @@ fun RoutineEditorContent(
                         showTimePicker = false
                     }
                 ) {
-                    Text(stringResource(R.string.action_save))
+                    Text(dialogContext.getString(R.string.action_save))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showTimePicker = false }) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(dialogContext.getString(R.string.action_cancel))
                 }
             },
             text = {
-                TimePicker(state = timePickerState)
+                CompositionLocalProvider(LocalContext provides dialogContext, LocalConfiguration provides configuration) {
+                    TimePicker(state = timePickerState)
+                }
             }
         )
     }
@@ -190,16 +198,18 @@ fun RoutineEditorContent(
                         showDatePicker = false
                     }
                 ) {
-                    Text(stringResource(R.string.action_save))
+                    Text(dialogContext.getString(R.string.action_save))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(dialogContext.getString(R.string.action_cancel))
                 }
             }
         ) {
-            DatePicker(state = datePickerState)
+            CompositionLocalProvider(LocalContext provides dialogContext, LocalConfiguration provides configuration) {
+                DatePicker(state = datePickerState)
+            }
         }
     }
 
@@ -374,35 +384,35 @@ fun RoutineEditorContent(
                         onDismissRequest = { recurrenceDropdownExpanded = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.recurrence_days_of_week)) },
+                            text = { Text(dialogContext.getString(R.string.recurrence_days_of_week)) },
                             onClick = {
                                 onRecurrenceTypeChanged(RecurrenceType.DAYS_OF_WEEK)
                                 recurrenceDropdownExpanded = false
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.recurrence_monthly)) },
+                            text = { Text(dialogContext.getString(R.string.recurrence_monthly)) },
                             onClick = {
                                 onRecurrenceTypeChanged(RecurrenceType.MONTHLY)
                                 recurrenceDropdownExpanded = false
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.recurrence_yearly)) },
+                            text = { Text(dialogContext.getString(R.string.recurrence_yearly)) },
                             onClick = {
                                 onRecurrenceTypeChanged(RecurrenceType.YEARLY)
                                 recurrenceDropdownExpanded = false
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.recurrence_one_time)) },
+                            text = { Text(dialogContext.getString(R.string.recurrence_one_time)) },
                             onClick = {
                                 onRecurrenceTypeChanged(RecurrenceType.ONE_TIME)
                                 recurrenceDropdownExpanded = false
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.recurrence_every_n_days)) },
+                            text = { Text(dialogContext.getString(R.string.recurrence_every_n_days)) },
                             onClick = {
                                 onRecurrenceTypeChanged(RecurrenceType.EVERY_N_DAYS)
                                 recurrenceDropdownExpanded = false
@@ -518,7 +528,7 @@ fun RoutineEditorContent(
 
                 // 4) ONE_TIME UI
                 if (uiState.recurrenceType == RecurrenceType.ONE_TIME) {
-                    val formattedDate = uiState.startDate.format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]))
+                    val formattedDate = uiState.startDate.format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(configuration.locales[0]))
                     OutlinedTextField(
                         value = formattedDate,
                         onValueChange = {},

@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.agusbrunero.routinetracker.core.ui.navigateOnHorizontalSwipe
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -85,11 +86,12 @@ fun RoutineListContent(
 ) {
     var routineToDelete by remember { mutableStateOf<Routine?>(null) }
 
+    val dialogContext = LocalContext.current
     routineToDelete?.let { targetRoutine ->
         AlertDialog(
             onDismissRequest = { routineToDelete = null },
-            title = { Text(stringResource(R.string.delete_routine_dialog_title)) },
-            text = { Text(stringResource(R.string.delete_routine_dialog_message, targetRoutine.title)) },
+            title = { Text(dialogContext.getString(R.string.delete_routine_dialog_title)) },
+            text = { Text(dialogContext.getString(R.string.delete_routine_dialog_message, targetRoutine.title)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -97,12 +99,12 @@ fun RoutineListContent(
                         routineToDelete = null
                     }
                 ) {
-                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                    Text(dialogContext.getString(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { routineToDelete = null }) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(dialogContext.getString(R.string.action_cancel))
                 }
             }
         )
