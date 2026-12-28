@@ -30,13 +30,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.agusbrunero.routinetracker.core.ui.Dimensions
 import com.agusbrunero.routinetracker.R
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.Routine
 import com.agusbrunero.routinetracker.core.model.ValueType
+import com.agusbrunero.routinetracker.core.ui.Dimensions
+import com.agusbrunero.routinetracker.core.ui.iconCatalog
 import com.agusbrunero.routinetracker.core.util.RecurrenceFormatter
 import com.agusbrunero.routinetracker.ui.theme.RoutineTrackerTheme
 import java.time.LocalTime
@@ -66,6 +68,14 @@ fun RoutineCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                routine.icon?.let { icon ->
+                    Icon(
+                        painter = painterResource(iconCatalog.getValue(icon).drawable),
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = Dimensions.small),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
                 Text(
                     text = routine.title,
                     style = MaterialTheme.typography.titleMedium,

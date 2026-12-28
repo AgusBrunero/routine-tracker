@@ -15,5 +15,12 @@ object Dimensions {
     val thinBorder = 1.dp
     val compactIcon = 20.dp
     val navigationSwipeThreshold = 64.dp
+    val bannerIconDiameter = 88.dp
+    val selectionBorder = 2.dp
+    val bannerIconRing = 5.dp
+    val bannerIconGlyph = 36.dp
+    val bannerSwatch = 72.dp
+    val bannerGridCell = 92.dp
+    val bannerMaxWidth = 600.dp
     val minimumTouchTarget = 48.dp
 }

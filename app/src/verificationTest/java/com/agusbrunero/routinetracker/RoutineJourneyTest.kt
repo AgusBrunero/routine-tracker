@@ -1,11 +1,18 @@
 package com.agusbrunero.routinetracker
 
+import android.app.Activity
+import android.app.Instrumentation
+import android.content.Intent
+import android.net.Uri
 import android.view.WindowManager
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.platform.app.InstrumentationRegistry
 import com.agusbrunero.routinetracker.core.model.RatingLevel
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.Routine
+import com.agusbrunero.routinetracker.core.model.RoutineBanner
+import com.agusbrunero.routinetracker.core.model.RoutineIcon
 import com.agusbrunero.routinetracker.core.model.ValueType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -14,6 +21,7 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -51,6 +59,93 @@ class RoutineJourneyTest {
     private fun text(id: Int) = waitFor(hasText(english.getString(id)))
     private fun icon(id: Int) = waitFor(hasContentDescription(english.getString(id)))
     private fun navigate(id: Int) = waitFor(hasText(english.getString(id)) and hasClickAction()).performClick()
+
+    @Test fun searchSwipeChooseSaveReopenAndClearAppearance() {
+        val title = PREFIX + "Ride"
+        navigate(R.string.routine_list_title)
+        icon(R.string.add_routine_content_description).performClick()
+        text(R.string.label_title).performTextReplacement(title)
+        icon(R.string.appearance_banner).performScrollTo().performClick()
+        text(R.string.color_blue).assertIsSelected()
+        text(R.string.color_sky).performClick()
+        icon(R.string.appearance_banner).performClick()
+        text(R.string.color_sky).assertIsSelected()
+        ui.onRoot().performTouchInput { swipeLeft() }
+        text(R.string.appearance_art).assertIsSelected()
+        ui.onNode(hasSetTextAction()).performTextReplacement("xyz")
+        text(R.string.appearance_empty).assertIsDisplayed()
+        ui.onNode(hasSetTextAction()).performTextReplacement("plaza")
+        text(R.string.appearance_park).performClick()
+        icon(R.string.appearance_icon).performClick()
+        ui.onNode(hasSetTextAction()).performTextReplacement("bici")
+        ui.onNodeWithText(english.getString(R.string.icon_music)).assertDoesNotExist()
+        text(R.string.icon_bike).performClick()
+        icon(R.string.action_save).performClick()
+        val options = hasContentDescription(english.getString(R.string.routine_options, title))
+        waitFor(options).performClick()
+        val saved = runBlocking { routines.getAllActiveRoutinesOneShot().single { it.title == title } }
+        assertEquals(RoutineBanner.PARK_RIDE, saved.banner)
+        assertEquals(RoutineIcon.BIKE, saved.icon)
+        text(R.string.action_edit).performClick()
+        icon(R.string.appearance_banner).performClick()
+        text(R.string.appearance_park).assertIsSelected()
+        ui.onRoot().performTouchInput { swipeRight() }
+        text(R.string.color_blue).performClick()
+        icon(R.string.appearance_icon).performClick()
+        text(R.string.appearance_remove_icon).performClick()
+        icon(R.string.action_save).performClick()
+        waitFor(options)
+        val cleared = runBlocking { requireNotNull(routines.getRoutineByIdOneShot(saved.id)) }
+        assertEquals(RoutineBanner.BLUE, cleared.banner)
+        assertNull(cleared.icon)
+    }
+
+    @Test fun galleryUsesOnlyPickedImageAndKeepsLocalCopy() {
+        val title = PREFIX + "Photo"
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val file = File(testApp.cacheDir, "garden.png")
+        val bitmap = android.graphics.Bitmap.createBitmap(640, 960, android.graphics.Bitmap.Config.ARGB_8888)
+        bitmap.eraseColor(android.graphics.Color.GREEN)
+        file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        // Intercept the picker intent so no personal photos are opened during automation.
+        val monitor = object : Instrumentation.ActivityMonitor() {
+            override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? {
+                if (intent.type != "image/*") return null
+                return Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(Uri.fromFile(file)))
+            }
+        }
+        instrumentation.addMonitor(monitor)
+        try {
+            navigate(R.string.routine_list_title)
+            icon(R.string.add_routine_content_description).performClick()
+            text(R.string.label_title).performTextReplacement(title)
+            icon(R.string.appearance_banner).performScrollTo().performClick()
+            text(R.string.appearance_gallery).performClick()
+            text(R.string.appearance_pick).performClick()
+            waitFor(hasContentDescription(english.getString(R.string.action_save)) and isEnabled()).performClick()
+            val options = hasContentDescription(english.getString(R.string.routine_options, title))
+            waitFor(options)
+            val routine = runBlocking { routines.getAllActiveRoutinesOneShot().single { it.title == title } }
+            assertEquals(RoutineBanner.PHOTO, routine.banner)
+            val jpeg = runBlocking { requireNotNull(routines.getBannerPhoto(routine.id)) }
+            val crop = android.graphics.BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)
+            assertEquals(640, crop.width)
+            assertEquals(213, crop.height)
+            file.delete()
+            waitFor(options).performClick()
+            text(R.string.action_edit).performClick()
+            icon(R.string.appearance_banner).performClick()
+            text(R.string.appearance_photo).assertIsSelected()
+            text(R.string.appearance_color).performClick()
+            text(R.string.color_green).performClick()
+            icon(R.string.action_save).performClick()
+            waitFor(options)
+            assertNull(runBlocking { routines.getBannerPhoto(routine.id) })
+        } finally {
+            instrumentation.removeMonitor(monitor)
+            file.delete()
+        }
+    }
 
     @Test fun editorSavesClearsAndPreservesRemindersAcrossArchiveRestoreAndDelete() {
         val title = PREFIX + "Morning"

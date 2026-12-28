@@ -1,6 +1,11 @@
 package com.agusbrunero.routinetracker.features.routines.editor
 
 import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +38,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
@@ -92,8 +98,40 @@ fun RoutineEditorScreen(
         }
     }
 
+    var picker by rememberSaveable { mutableStateOf<Picker?>(null) }
+    val gallery = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
+        if (uri != null) {
+            viewModel.onPhotoPicked(uri)
+            picker = null
+        }
+    }
+
+    picker?.let { page ->
+        BackHandler { picker = null }
+        AppearancePicker(
+            picker = page,
+            banner = uiState.banner,
+            icon = uiState.icon,
+            photo = uiState.photo?.preview,
+            onBack = { picker = null },
+            onBanner = {
+                viewModel.onBannerChanged(it)
+                picker = null
+            },
+            onIcon = {
+                viewModel.onIconChanged(it)
+                picker = null
+            },
+            onPickPhoto = { gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
+            modifier = modifier
+        )
+        return
+    }
+
     RoutineEditorContent(
         uiState = uiState,
+        onBannerClick = { picker = Picker.BANNER },
+        onIconClick = { picker = Picker.ICON },
         onBackClick = onBackClick,
         onTitleChanged = viewModel::onTitleChanged,
         onDescriptionChanged = viewModel::onDescriptionChanged,
@@ -120,6 +158,8 @@ fun RoutineEditorScreen(
 @Composable
 fun RoutineEditorContent(
     uiState: RoutineEditorUiState,
+    onBannerClick: () -> Unit,
+    onIconClick: () -> Unit,
     onBackClick: () -> Unit,
     onTitleChanged: (String) -> Unit,
     onDescriptionChanged: (String) -> Unit,
@@ -234,7 +274,7 @@ fun RoutineEditorContent(
                 actions = {
                     IconButton(
                         onClick = onSaveClick,
-                        enabled = !uiState.isSaving && !uiState.isLoading
+                        enabled = !uiState.isSaving && !uiState.isLoading && !uiState.importingPhoto
                     ) {
                         if (uiState.isSaving) {
                             CircularProgressIndicator(modifier = Modifier.padding(Dimensions.small))
@@ -271,6 +311,20 @@ fun RoutineEditorContent(
                     .padding(Dimensions.medium),
                 verticalArrangement = Arrangement.spacedBy(Dimensions.medium)
             ) {
+                RoutineHeader(
+                    banner = uiState.banner,
+                    photo = uiState.photo?.preview,
+                    icon = uiState.icon,
+                    onBannerClick = { if (!uiState.importingPhoto) onBannerClick() },
+                    onIconClick = onIconClick
+                )
+                if (uiState.importingPhoto) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+                if (uiState.photoError) {
+                    Text(stringResource(R.string.appearance_photo_error), color = MaterialTheme.colorScheme.error)
+                }
+
                 // Title
                 OutlinedTextField(
                     value = uiState.title,
@@ -656,6 +710,8 @@ private fun RoutineEditorContentPreview() {
                 carryOverEnabled = true,
                 reminderTime = LocalTime.of(21, 0)
             ),
+            onBannerClick = {},
+            onIconClick = {},
             onBackClick = {},
             onTitleChanged = {},
             onDescriptionChanged = {},

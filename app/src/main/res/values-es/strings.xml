@@ -123,4 +123,44 @@
     <string name="schedule_once">Una sola vez (%1$s)</string>
     <plurals name="schedule_interval"><item quantity="one">Cada %1$d día</item><item quantity="many">Cada %1$d días</item><item quantity="other">Cada %1$d días</item></plurals>
     <string name="theme_automatic">Automático</string>
+
+    <string name="appearance_banner">Elegir banner</string>
+    <string name="appearance_icon">Elegir ícono</string>
+    <string name="appearance_remove_icon">Quitar ícono</string>
+    <string name="appearance_search_banner">Buscar banners</string>
+    <string name="appearance_search_icon">Buscar íconos</string>
+    <string name="appearance_clear">Borrar búsqueda</string>
+    <string name="appearance_empty">Sin resultados</string>
+    <string name="appearance_color">Color</string>
+    <string name="appearance_art">Dibujo</string>
+    <string name="appearance_gallery">Galería</string>
+    <string name="appearance_park">En bici por la plaza</string>
+    <string name="appearance_pick">Elegir una foto</string>
+    <string name="appearance_photo">Foto seleccionada</string>
+    <string name="appearance_photo_error">No se pudo abrir la foto. Probá con otra imagen.</string>
+    <string name="appearance_gallery_info">Solo se guardará una copia recortada en este dispositivo.</string>
+    <string name="color_blue">Azul</string>
+    <string name="color_sky">Celeste</string>
+    <string name="color_teal">Turquesa</string>
+    <string name="color_green">Verde</string>
+    <string name="color_lime">Lima</string>
+    <string name="color_yellow">Amarillo</string>
+    <string name="color_orange">Naranja</string>
+    <string name="color_coral">Coral</string>
+    <string name="color_pink">Rosa</string>
+    <string name="color_purple">Violeta</string>
+    <string name="color_indigo">Índigo</string>
+    <string name="color_slate">Pizarra</string>
+    <string name="icon_bike">Bicicleta</string>
+    <string name="icon_run">Correr</string>
+    <string name="icon_weights">Pesas</string>
+    <string name="icon_walk">Caminar</string>
+    <string name="icon_book">Lectura</string>
+    <string name="icon_music">Música</string>
+    <string name="icon_water">Agua</string>
+    <string name="icon_bed">Dormir</string>
+    <string name="icon_heart">Salud</string>
+    <string name="icon_food">Comida</string>
+    <string name="icon_brush">Pintura</string>
+    <string name="icon_nature">Naturaleza</string>
 </resources>

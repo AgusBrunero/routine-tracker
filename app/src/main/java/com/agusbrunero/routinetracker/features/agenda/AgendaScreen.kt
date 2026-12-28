@@ -22,8 +22,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import com.agusbrunero.routinetracker.core.ui.iconCatalog
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -247,6 +248,13 @@ private fun AgendaItemCard(item: AgendaItem, enabled: Boolean,
                         onCheckedChange = { onChecked(item, it) },
                         colors = CheckboxDefaults.colors(checkedColor = muted),
                         modifier = Modifier.semantics { contentDescription = item.routine.title })
+                }
+                item.routine.icon?.let { icon ->
+                    Icon(
+                        painter = painterResource(iconCatalog.getValue(icon).drawable),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
                 Column(Modifier.weight(1f)) {
                     Text(item.routine.title, style = MaterialTheme.typography.titleMedium)

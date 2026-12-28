@@ -1,10 +1,13 @@
 package com.agusbrunero.routinetracker.features.routines.editor
 
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.Routine
+import com.agusbrunero.routinetracker.core.model.RoutineBanner
+import com.agusbrunero.routinetracker.core.model.RoutineIcon
 import com.agusbrunero.routinetracker.core.model.ValueType
 import com.agusbrunero.routinetracker.core.repository.RoutineRepository
 import com.agusbrunero.routinetracker.core.util.IoDispatcher
@@ -24,6 +27,7 @@ import javax.inject.Inject
 class RoutineEditorViewModel @Inject constructor(
     private val routineRepository: RoutineRepository,
     savedStateHandle: SavedStateHandle,
+    private val images: BannerImages,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
@@ -41,6 +45,9 @@ class RoutineEditorViewModel @Inject constructor(
         viewModelScope.launch(ioDispatcher) {
             val routine = routineRepository.getRoutineByIdOneShot(id)
             if (routine != null) {
+                val photo = if (routine.banner == RoutineBanner.PHOTO) {
+                    routineRepository.getBannerPhoto(id)?.let { images.restore(it) }
+                } else null
                 val (yMonth, yDay) = routine.dayOfYear?.let { md ->
                     Pair(md.monthValue, md.dayOfMonth)
                 } ?: Pair(routine.startDate.monthValue, routine.startDate.dayOfMonth)
@@ -49,6 +56,10 @@ class RoutineEditorViewModel @Inject constructor(
                     it.copy(
                         original = routine,
                         title = routine.title,
+                        banner = routine.banner,
+                        icon = routine.icon,
+                        photo = photo,
+                        photoError = routine.banner == RoutineBanner.PHOTO && photo == null,
                         description = routine.description ?: "",
                         valueType = routine.valueType,
                         targetValue = routine.targetValue?.toString()?.removeSuffix(".0").orEmpty(),
@@ -67,6 +78,25 @@ class RoutineEditorViewModel @Inject constructor(
                 }
             } else {
                 _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    fun onIconChanged(icon: RoutineIcon?) {
+        _uiState.update { it.copy(icon = icon) }
+    }
+
+    fun onBannerChanged(banner: RoutineBanner) {
+        _uiState.update { it.copy(banner = banner, photoError = false) }
+    }
+
+    fun onPhotoPicked(uri: Uri) {
+        _uiState.update { it.copy(importingPhoto = true, photoError = false) }
+        viewModelScope.launch {
+            val photo = images.fromPicker(uri)
+            _uiState.update { state ->
+                if (photo == null) state.copy(importingPhoto = false, photoError = true)
+                else state.copy(banner = RoutineBanner.PHOTO, photo = photo, importingPhoto = false)
             }
         }
     }
@@ -164,7 +194,7 @@ class RoutineEditorViewModel @Inject constructor(
 
     fun saveRoutine() {
         val currentState = _uiState.value
-        if (currentState.isLoading || currentState.isSaving || currentState.isSaved) return
+        if (currentState.isLoading || currentState.importingPhoto || currentState.isSaving || currentState.isSaved) return
         val target = currentState.targetValue.trim().replace(',', '.')
         val parsedTargetValue = target.toFloatOrNull()?.takeIf { it.isFinite() && it > 0 }
         val titleError = currentState.title.isBlank()
@@ -190,6 +220,8 @@ class RoutineEditorViewModel @Inject constructor(
             isArchived = currentState.original?.isArchived ?: false,
             endDate = currentState.original?.endDate,
             title = currentState.title.trim(),
+            icon = currentState.icon,
+            banner = currentState.banner,
             description = currentState.description.trim().ifEmpty { null },
             valueType = currentState.valueType,
             targetValue = if (currentState.valueType == ValueType.NUMERIC) parsedTargetValue else null,
@@ -206,7 +238,8 @@ class RoutineEditorViewModel @Inject constructor(
 
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch(ioDispatcher) {
-            routineRepository.upsertRoutine(routineToSave)
+            val jpeg = currentState.photo?.newJpeg?.takeIf { currentState.banner == RoutineBanner.PHOTO }
+            routineRepository.upsertRoutine(routineToSave, jpeg)
             _uiState.update { it.copy(isSaving = false, isSaved = true) }
         }
     }

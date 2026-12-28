@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.Routine
+import com.agusbrunero.routinetracker.core.model.RoutineBanner
+import com.agusbrunero.routinetracker.core.model.RoutineIcon
 import com.agusbrunero.routinetracker.core.model.ValueType
 import com.agusbrunero.routinetracker.core.repository.RoutineRepository
 import io.mockk.coEvery
@@ -54,9 +56,24 @@ class RoutineEditorViewModelTest {
     }
 
     @Test
+    fun editsKeepOrResetAppearance() = runTest(testDispatcher) {
+        val ride = existingRoutine.copy(icon = RoutineIcon.BIKE, banner = RoutineBanner.PARK_RIDE)
+        coEvery { routineRepository.getRoutineByIdOneShot(42L) } returns ride
+        val vm = RoutineEditorViewModel(routineRepository, SavedStateHandle(mapOf("routineId" to 42L)), mockk(), testDispatcher)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals(RoutineIcon.BIKE, vm.uiState.value.icon)
+        assertEquals(RoutineBanner.PARK_RIDE, vm.uiState.value.banner)
+        vm.onBannerChanged(RoutineBanner.BLUE)
+        vm.onIconChanged(null)
+        vm.saveRoutine()
+        testDispatcher.scheduler.advanceUntilIdle()
+        coVerify { routineRepository.upsertRoutine(existingRoutine) }
+    }
+
+    @Test
     fun init_createNewRoutine_hasDefaultState() = runTest(testDispatcher) {
         val savedStateHandle = SavedStateHandle()
-        val viewModel = RoutineEditorViewModel(routineRepository, savedStateHandle, testDispatcher)
+        val viewModel = RoutineEditorViewModel(routineRepository, savedStateHandle, mockk(), testDispatcher)
 
         viewModel.uiState.test {
             val state = awaitItem()
@@ -73,7 +90,7 @@ class RoutineEditorViewModelTest {
         coEvery { routineRepository.getRoutineByIdOneShot(42L) } returns existingRoutine
         val savedStateHandle = SavedStateHandle(mapOf("routineId" to 42L))
 
-        val viewModel = RoutineEditorViewModel(routineRepository, savedStateHandle, testDispatcher)
+        val viewModel = RoutineEditorViewModel(routineRepository, savedStateHandle, mockk(), testDispatcher)
         testDispatcher.scheduler.advanceUntilIdle()
 
         viewModel.uiState.test {
@@ -92,7 +109,7 @@ class RoutineEditorViewModelTest {
     @Test
     fun saveRoutine_emptyTitle_setsTitleErrorAndDoesNotSave() = runTest(testDispatcher) {
         val savedStateHandle = SavedStateHandle()
-        val viewModel = RoutineEditorViewModel(routineRepository, savedStateHandle, testDispatcher)
+        val viewModel = RoutineEditorViewModel(routineRepository, savedStateHandle, mockk(), testDispatcher)
 
         viewModel.saveRoutine()
 
@@ -107,7 +124,7 @@ class RoutineEditorViewModelTest {
     @Test
     fun saveRoutine_everyNDays_invalidInterval_setsError() = runTest(testDispatcher) {
         val savedStateHandle = SavedStateHandle()
-        val viewModel = RoutineEditorViewModel(routineRepository, savedStateHandle, testDispatcher)
+        val viewModel = RoutineEditorViewModel(routineRepository, savedStateHandle, mockk(), testDispatcher)
 
         viewModel.onTitleChanged("Water plants")
         viewModel.onRecurrenceTypeChanged(RecurrenceType.EVERY_N_DAYS)
@@ -127,7 +144,7 @@ class RoutineEditorViewModelTest {
     fun saveRoutine_validInput_savesRoutineAndSetsIsSavedTrue() = runTest(testDispatcher) {
         coEvery { routineRepository.upsertRoutine(any()) } returns 100L
         val savedStateHandle = SavedStateHandle()
-        val viewModel = RoutineEditorViewModel(routineRepository, savedStateHandle, testDispatcher)
+        val viewModel = RoutineEditorViewModel(routineRepository, savedStateHandle, mockk(), testDispatcher)
 
         viewModel.onTitleChanged("Drink Water")
         viewModel.onValueTypeChanged(ValueType.NUMERIC)
@@ -162,7 +179,7 @@ class RoutineEditorViewModelTest {
             isArchived = true, createdAt = 1234, endDate = existingRoutine.startDate.plusDays(4)
         )
         coEvery { routineRepository.getRoutineByIdOneShot(42L) } returns archived
-        val vm = RoutineEditorViewModel(routineRepository, SavedStateHandle(mapOf("routineId" to 42L)), testDispatcher)
+        val vm = RoutineEditorViewModel(routineRepository, SavedStateHandle(mapOf("routineId" to 42L)), mockk(), testDispatcher)
         testDispatcher.scheduler.advanceUntilIdle()
         vm.onReminderTimeChanged(LocalTime.NOON)
         vm.saveRoutine()
@@ -173,7 +190,7 @@ class RoutineEditorViewModelTest {
 
     @Test
     fun validatesDecimalTargetAndAcceptsComma() = runTest(testDispatcher) {
-        val vm = RoutineEditorViewModel(routineRepository, SavedStateHandle(), testDispatcher)
+        val vm = RoutineEditorViewModel(routineRepository, SavedStateHandle(), mockk(), testDispatcher)
         vm.onTitleChanged("Water")
         vm.onValueTypeChanged(ValueType.NUMERIC)
         for (invalid in listOf("-1", "0", "NaN", "Infinity", "1,2,3")) {
@@ -190,7 +207,7 @@ class RoutineEditorViewModelTest {
 
     @Test
     fun yearlyEditorAllowsLeapDayAndClampsLargerDays() = runTest(testDispatcher) {
-        val vm = RoutineEditorViewModel(routineRepository, SavedStateHandle(), testDispatcher)
+        val vm = RoutineEditorViewModel(routineRepository, SavedStateHandle(), mockk(), testDispatcher)
         vm.onTitleChanged("Leap day")
         vm.onRecurrenceTypeChanged(RecurrenceType.YEARLY)
         vm.onYearDayChanged(31)
@@ -204,7 +221,7 @@ class RoutineEditorViewModelTest {
     fun saveRoutine_yearlyType_setsDayOfYear() = runTest(testDispatcher) {
         coEvery { routineRepository.upsertRoutine(any()) } returns 101L
         val savedStateHandle = SavedStateHandle()
-        val viewModel = RoutineEditorViewModel(routineRepository, savedStateHandle, testDispatcher)
+        val viewModel = RoutineEditorViewModel(routineRepository, savedStateHandle, mockk(), testDispatcher)
 
         viewModel.onTitleChanged("Anniversary")
         viewModel.onRecurrenceTypeChanged(RecurrenceType.YEARLY)

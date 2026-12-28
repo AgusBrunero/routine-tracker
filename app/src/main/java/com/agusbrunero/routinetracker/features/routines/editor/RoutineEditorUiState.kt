@@ -1,14 +1,21 @@
 package com.agusbrunero.routinetracker.features.routines.editor
 
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
-import com.agusbrunero.routinetracker.core.model.ValueType
 import com.agusbrunero.routinetracker.core.model.Routine
+import com.agusbrunero.routinetracker.core.model.RoutineBanner
+import com.agusbrunero.routinetracker.core.model.RoutineIcon
+import com.agusbrunero.routinetracker.core.model.ValueType
 import java.time.LocalDate
 import java.time.LocalTime
 
 data class RoutineEditorUiState(
     val original: Routine? = null,
     val title: String = "",
+    val banner: RoutineBanner = RoutineBanner.BLUE,
+    val icon: RoutineIcon? = null,
+    val photo: BannerPhoto? = null,
+    val importingPhoto: Boolean = false,
+    val photoError: Boolean = false,
     val description: String = "",
     val valueType: ValueType = ValueType.CHECKBOX,
     val targetValue: String = "",

@@ -28,3 +28,18 @@ val LightOnSurfaceVariant = Color(0xFF48546B)
 val LightOutline = Color(0xFF74829C)
 val LightOutlineVariant = Color(0xFFC4CEE0)
 val LightNeutralVariant = Color(0xFFE4E5E9)
+
+object BannerColors {
+    val Blue = BluePrimary
+    val Sky = Color(0xFF249FE3)
+    val Teal = Color(0xFF009C98)
+    val Green = Color(0xFF239962)
+    val Lime = Color(0xFF94BF3B)
+    val Yellow = Color(0xFFF7C344)
+    val Orange = Color(0xFFF78732)
+    val Coral = Color(0xFFE54F50)
+    val Pink = Color(0xFFDC488A)
+    val Purple = Color(0xFF8C51D2)
+    val Indigo = Color(0xFF4449A7)
+    val Slate = Color(0xFF425169)
+}

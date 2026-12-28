@@ -142,4 +142,44 @@
     <string name="schedule_once">One-time (%1$s)</string>
     <plurals name="schedule_interval"><item quantity="one">Every %1$d day</item><item quantity="other">Every %1$d days</item></plurals>
     <string name="theme_automatic">Automatic</string>
+
+    <string name="appearance_banner">Choose banner</string>
+    <string name="appearance_icon">Choose icon</string>
+    <string name="appearance_remove_icon">Remove icon</string>
+    <string name="appearance_search_banner">Search banners</string>
+    <string name="appearance_search_icon">Search icons</string>
+    <string name="appearance_clear">Clear search</string>
+    <string name="appearance_empty">No results</string>
+    <string name="appearance_color">Color</string>
+    <string name="appearance_art">Drawing</string>
+    <string name="appearance_gallery">Gallery</string>
+    <string name="appearance_park">Cycling in the park</string>
+    <string name="appearance_pick">Choose a photo</string>
+    <string name="appearance_photo">Selected photo</string>
+    <string name="appearance_photo_error">Could not open the photo. Try another image.</string>
+    <string name="appearance_gallery_info">Only a cropped copy will be saved on this device.</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_sky">Sky</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_green">Green</string>
+    <string name="color_lime">Lime</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_coral">Coral</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_indigo">Indigo</string>
+    <string name="color_slate">Slate</string>
+    <string name="icon_bike">Cycling</string>
+    <string name="icon_run">Running</string>
+    <string name="icon_weights">Weights</string>
+    <string name="icon_walk">Walking</string>
+    <string name="icon_book">Reading</string>
+    <string name="icon_music">Music</string>
+    <string name="icon_water">Water</string>
+    <string name="icon_bed">Sleep</string>
+    <string name="icon_heart">Health</string>
+    <string name="icon_food">Meals</string>
+    <string name="icon_brush">Painting</string>
+    <string name="icon_nature">Nature</string>
 </resources>

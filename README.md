@@ -4,6 +4,12 @@ An offline Android app for creating recurring routines, logging checkboxes, nume
 
 Routine history and preferences stay on the device. Uninstalling the app removes its data. Analytics and streaks are planned.
 
+## Routine appearance
+
+Tap the banner above the title to choose a color, an illustration or a photo. Tap a tab or swipe between tabs. The circle on the lower edge opens the icon picker. You can search in Spanish or English, including without accents. The chosen icon also appears in Routines and Agenda.
+
+The gallery uses Android’s system picker. The app stores a centered 3:1 JPEG crop locally when you save the routine. It does not index your library or need ongoing access to the source photo. Replacing the photo or deleting the routine removes the stored crop. Canceling the editor leaves the saved design unchanged.
+
 ## Building and testing
 
 Use the Gradle wrapper with Android SDK 36. The minimum supported version is Android 12 (API 31).
