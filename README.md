@@ -9,7 +9,23 @@ Routine history and preferences stay on the device. Uninstalling the app removes
 Use the Gradle wrapper with Android SDK 36. The minimum supported version is Android 12 (API 31).
 
 - Run `./gradlew testDebugUnitTest assembleDebug lintDebug` for the local checks and debug APK.
-- Use a test device or emulator for `./gradlew connectedDebugAndroidTest`. Instrumentation may replace and remove an existing debug install.
+- For device tests, use `./gradlew -PisolatedDeviceTests=true connectedDebugAndroidTest`. This opts into the disposable `.verification` package with its own Room and DataStore files. Running the connected task without the flag can replace and remove the regular debug installation.
 - Run `./gradlew bundleRelease` to inspect a release bundle. Generate a signed Android App Bundle in Android Studio with the original upload key before submitting it.
 
 See the [store artwork](artwork/store-listing/README.md) for the launcher and Play icon sources.
+
+### Real reminder tests
+
+The isolated tests exercise the editor, agenda, preferences and actual AlarmManager deliveries. To cover both permission states on a development device, install the two APKs with `./gradlew -PisolatedDeviceTests=true installDebug installDebugAndroidTest`, then use the following commands from a shell with ADB on the path.
+
+```sh
+adb shell am start -n com.agusbrunero.routinetracker.verification/com.agusbrunero.routinetracker.MainActivity
+adb shell am instrument -w com.agusbrunero.routinetracker.verification.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Run once with notifications blocked. Open the same test app again and allow notifications and exact alarms in Settings, then repeat the instrument command. Tests for the opposite permission state are skipped. Expect real notifications labelled “Test reminder” and a temporary time zone change confined to the instrumented process. Remove only the two test packages when finished.
+
+```sh
+adb uninstall com.agusbrunero.routinetracker.verification.test
+adb uninstall com.agusbrunero.routinetracker.verification
+```

@@ -22,6 +22,13 @@ android {
 
     sourceSets["androidTest"].assets.srcDir("$projectDir/schemas")
 
+    // Opt in only on a disposable installation. These tests write routines and exercise real alarms.
+    if (providers.gradleProperty("isolatedDeviceTests").orNull == "true") {
+        buildTypes["debug"].applicationIdSuffix = ".verification"
+        sourceSets["debug"].java.srcDir("src/verification/java")
+        sourceSets["androidTest"].java.srcDir("src/verificationTest/java")
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

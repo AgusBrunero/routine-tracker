@@ -1,6 +1,10 @@
 package com.agusbrunero.routinetracker.features.settings
 
 import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import com.agusbrunero.routinetracker.R
 
@@ -16,19 +20,36 @@ import org.junit.Assert.*
 class SettingsScreenTest {
     @get:Rule val compose = createComposeRule()
     private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    @Test fun blockedReminderActionIsReachableWithLargeTextInDarkMode() {
+        var requested = false
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.8f)) {
+                RoutineTrackerTheme(darkTheme = true) {
+                    SettingsContent(SettingsUiState(UserPreferences()), "", {}, {}, {}, {}, {},
+                        ReminderAccess.CHANNEL, { requested = true }, {})
+                }
+            }
+        }
+        compose.onNodeWithText(context.getString(R.string.reminder_channel_settings))
+            .performScrollTo().assertIsDisplayed().performClick()
+        compose.runOnIdle { assertTrue(requested) }
+    }
+
     @Test fun settingsEmitNameLanguageAndThemeChanges() {
         var saved = false
-        var name = ""
+        val name = mutableStateOf("Agus")
         var language = ""
         var dark: Boolean? = false
         var requested = false
         var enabled = true
         compose.setContent { RoutineTrackerTheme {
-            SettingsContent(SettingsUiState(UserPreferences()), "Agus", { name = it }, { saved = true },
+            SettingsContent(SettingsUiState(UserPreferences()), name.value, { name.value = it }, { saved = true },
                 { language = it }, { dark = it }, {}, ReminderAccess.ALARMS, { requested = true }, { enabled = it })
         } }
         compose.onNodeWithText(context.getString(R.string.settings_name)).performTextReplacement("Ana")
-        compose.runOnIdle { assertEquals("Ana", name) }
+        compose.onNodeWithText(context.getString(R.string.settings_name)).assertTextContains("Ana")
+        compose.runOnIdle { assertEquals("Ana", name.value) }
         compose.onNodeWithText(context.getString(R.string.action_save)).assertDoesNotExist()
         compose.onNodeWithContentDescription(context.getString(R.string.action_save)).performClick()
         compose.onNodeWithText(context.getString(R.string.language_spanish)).performClick()
