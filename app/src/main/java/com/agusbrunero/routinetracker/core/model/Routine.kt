@@ -7,6 +7,8 @@ import java.time.MonthDay
 data class Routine(
     val id: Long = 0,
     val title: String,
+    val banner: RoutineBanner = RoutineBanner.BLUE,
+    val icon: RoutineIcon? = null,
     val description: String? = null,
     val valueType: ValueType,
     val targetValue: Float? = null,

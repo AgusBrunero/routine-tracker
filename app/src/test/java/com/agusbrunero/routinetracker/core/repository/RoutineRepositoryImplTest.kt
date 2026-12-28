@@ -60,19 +60,19 @@ class RoutineRepositoryImplTest {
     }
 
     @Test
-    fun upsertRoutine_callsDaoUpsert() = runTest(testDispatcher) {
+    fun upsertRoutine_savesAtomically() = runTest(testDispatcher) {
         val routine = sampleEntity.toExternalModel()
-        coEvery { routineDao.upsertRoutine(any()) } returns 1L
+        coEvery { routineDao.saveRoutine(any(), null) } returns 1L
 
         val id = repository.upsertRoutine(routine)
 
         assertEquals(1L, id)
-        coVerify(exactly = 1) { routineDao.upsertRoutine(any()) }
+        coVerify(exactly = 1) { routineDao.saveRoutine(any(), null) }
         coVerify { reminders.refresh(changedId = 1) }
     }
 
     @Test fun editArchiveAndDeleteRefreshAlarmsForTheOriginalId() = runTest(testDispatcher) {
-        coEvery { routineDao.upsertRoutine(any()) } returns -1L
+        coEvery { routineDao.saveRoutine(any(), null) } returns 1L
         assertEquals(1L, repository.upsertRoutine(sampleEntity.toExternalModel()))
         repository.archiveRoutine(1)
         repository.deleteRoutine(1)

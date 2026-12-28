@@ -50,11 +50,12 @@ class RoutineRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun upsertRoutine(routine: Routine): Long {
+    override suspend fun getBannerPhoto(id: Long): ByteArray? =
+        withContext(ioDispatcher) { routineDao.getBannerPhoto(id) }
+
+    override suspend fun upsertRoutine(routine: Routine, newPhoto: ByteArray?): Long {
         return withContext(ioDispatcher) {
-            val result = routineDao.upsertRoutine(routine.toEntity())
-            // Room returns -1 for an update.
-            val id = routine.id.takeIf { it > 0 } ?: result
+            val id = routineDao.saveRoutine(routine.toEntity(), newPhoto)
             reminders.refresh(changedId = id)
             id
         }

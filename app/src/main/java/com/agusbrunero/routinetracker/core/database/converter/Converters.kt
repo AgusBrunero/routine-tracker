@@ -3,6 +3,8 @@ package com.agusbrunero.routinetracker.core.database.converter
 import androidx.room.TypeConverter
 import com.agusbrunero.routinetracker.core.model.RatingLevel
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
+import com.agusbrunero.routinetracker.core.model.RoutineBanner
+import com.agusbrunero.routinetracker.core.model.RoutineIcon
 import com.agusbrunero.routinetracker.core.model.ValueType
 import java.time.LocalDate
 import java.time.LocalTime
@@ -10,6 +12,18 @@ import java.time.MonthDay
 import java.time.format.DateTimeFormatter
 
 class Converters {
+
+    @TypeConverter
+    fun fromBanner(banner: RoutineBanner): String = banner.name
+
+    @TypeConverter
+    fun toBanner(value: String): RoutineBanner = RoutineBanner.valueOf(value)
+
+    @TypeConverter
+    fun fromIcon(icon: RoutineIcon?): String? = icon?.name
+
+    @TypeConverter
+    fun toIcon(value: String?): RoutineIcon? = value?.let(RoutineIcon::valueOf)
 
     private val dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE
     private val timeFormatter = DateTimeFormatter.ISO_LOCAL_TIME

@@ -6,13 +6,19 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.agusbrunero.routinetracker.core.database.RoutineTrackerDatabase
 import com.agusbrunero.routinetracker.core.database.entity.RoutineEntity
+import com.agusbrunero.routinetracker.core.database.entity.toEntity
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
+import com.agusbrunero.routinetracker.core.model.Routine
+import com.agusbrunero.routinetracker.core.model.RoutineBanner
+import com.agusbrunero.routinetracker.core.model.RoutineIcon
 import com.agusbrunero.routinetracker.core.model.ValueType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,6 +44,26 @@ class RoutineDaoTest {
     @After
     fun closeDb() {
         database.close()
+    }
+
+    @Test
+    fun photoFollowsItsOwnerAndIsRemovedOnReplacementOrDeletion() = runTest {
+        val entry = Routine(
+            title = "Ride", valueType = ValueType.CHECKBOX, recurrenceType = RecurrenceType.ONE_TIME,
+            banner = RoutineBanner.PHOTO, icon = RoutineIcon.BIKE
+        ).toEntity()
+        val bytes = byteArrayOf(1, 2, 3)
+        val id = routineDao.saveRoutine(entry, bytes)
+        val saved = entry.copy(id = id)
+        assertEquals(saved, routineDao.getRoutineByIdOneShot(id))
+        routineDao.archiveRoutine(id)
+        routineDao.saveRoutine(saved, null)
+        assertArrayEquals(bytes, routineDao.getBannerPhoto(id))
+        routineDao.saveRoutine(saved.copy(banner = RoutineBanner.PARK_RIDE), null)
+        assertNull(routineDao.getBannerPhoto(id))
+        routineDao.saveRoutine(saved, bytes)
+        routineDao.deleteRoutine(id)
+        assertNull(routineDao.getBannerPhoto(id))
     }
 
     @Test

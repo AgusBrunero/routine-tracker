@@ -15,6 +15,26 @@ class RoutineMigrationTest {
     )
 
     @Test
+    fun versionTwoRoutinesReceiveDefaultAppearance() {
+        val name = "migration-2-3.db"
+        helper.createDatabase(name, 2).use { db ->
+            db.execSQL(
+                """INSERT INTO routines (id, title, value_type, recurrence_type, days_of_week_bitmask,
+                   recurrence_interval, start_date, day_of_year, carry_over_enabled, is_archived, created_at)
+                   VALUES (4, 'Ride', 'CHECKBOX', 'YEARLY', 127, 1, '2024-02-29', '--02-29', 0, 1, 123)"""
+            )
+        }
+        helper.runMigrationsAndValidate(name, 3, true, RoutineTrackerDatabase.MIGRATION_2_3).use { db ->
+            db.query("SELECT banner, icon, day_of_year FROM routines WHERE id = 4 AND is_archived = 1").use {
+                assertTrue(it.moveToFirst())
+                assertEquals("BLUE", it.getString(0))
+                assertTrue(it.isNull(1))
+                assertEquals("--02-29", it.getString(2))
+            }
+        }
+    }
+
+    @Test
     fun migrationPreservesRoutineAndCompletion() {
         val name = "migration-1-2.db"
         helper.createDatabase(name, 1).use { db ->

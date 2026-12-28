@@ -5,6 +5,8 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.Routine
+import com.agusbrunero.routinetracker.core.model.RoutineBanner
+import com.agusbrunero.routinetracker.core.model.RoutineIcon
 import com.agusbrunero.routinetracker.core.model.ValueType
 import java.time.LocalDate
 import java.time.LocalTime
@@ -16,6 +18,10 @@ data class RoutineEntity(
     val id: Long = 0,
     @ColumnInfo(name = "title")
     val title: String,
+    @ColumnInfo(name = "banner", defaultValue = "'BLUE'")
+    val banner: RoutineBanner = RoutineBanner.BLUE,
+    @ColumnInfo(name = "icon")
+    val icon: RoutineIcon? = null,
     @ColumnInfo(name = "description")
     val description: String?,
     @ColumnInfo(name = "value_type")
@@ -51,6 +57,8 @@ data class RoutineEntity(
 fun RoutineEntity.toExternalModel(): Routine = Routine(
     id = id,
     title = title,
+    banner = banner,
+    icon = icon,
     description = description,
     valueType = valueType,
     targetValue = targetValue,
@@ -71,6 +79,8 @@ fun RoutineEntity.toExternalModel(): Routine = Routine(
 fun Routine.toEntity(): RoutineEntity = RoutineEntity(
     id = id,
     title = title,
+    banner = banner,
+    icon = icon,
     description = description,
     valueType = valueType,
     targetValue = targetValue,

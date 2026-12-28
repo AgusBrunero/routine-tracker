@@ -26,7 +26,7 @@ object DatabaseModule {
             RoutineTrackerDatabase::class.java,
             RoutineTrackerDatabase.DATABASE_NAME
         )
-            .addMigrations(RoutineTrackerDatabase.MIGRATION_1_2)
+            .addMigrations(RoutineTrackerDatabase.MIGRATION_1_2, RoutineTrackerDatabase.MIGRATION_2_3)
             .build()
     }
 

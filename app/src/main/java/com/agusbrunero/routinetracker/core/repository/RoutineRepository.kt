@@ -9,7 +9,8 @@ interface RoutineRepository {
     fun getRoutineById(id: Long): Flow<Routine?>
     suspend fun getRoutineByIdOneShot(id: Long): Routine?
     suspend fun getAllActiveRoutinesOneShot(): List<Routine>
-    suspend fun upsertRoutine(routine: Routine): Long
+    suspend fun getBannerPhoto(id: Long): ByteArray?
+    suspend fun upsertRoutine(routine: Routine, newPhoto: ByteArray? = null): Long
     suspend fun archiveRoutine(id: Long)
     suspend fun deleteRoutine(id: Long)
 }
