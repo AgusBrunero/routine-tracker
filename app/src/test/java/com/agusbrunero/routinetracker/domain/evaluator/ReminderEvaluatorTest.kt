@@ -46,7 +46,13 @@ class ReminderEvaluatorTest {
         assertEquals(feb, ReminderEvaluator.nextAfter(monthly, feb.minusDays(2)))
         assertEquals(LocalDate.of(2026, 3, 31), ReminderEvaluator.nextAfter(monthly, feb)?.toLocalDate())
         val leap = daily.copy(recurrenceType = RecurrenceType.YEARLY, dayOfYear = MonthDay.of(2, 29))
-        assertEquals(2104, ReminderEvaluator.nextAfter(leap, ZonedDateTime.parse("2096-03-01T00:00Z"))?.year)
+        assertEquals(feb, ReminderEvaluator.nextAfter(leap, feb.minusSeconds(1)))
+        assertTrue(ReminderEvaluator.isDue(leap, feb.toInstant().toEpochMilli(), feb))
+        assertEquals(feb.plusYears(1), ReminderEvaluator.nextAfter(leap, feb))
+        assertEquals(ZonedDateTime.parse("2028-02-29T09:00Z"), ReminderEvaluator.nextAfter(leap, feb.plusYears(1)))
+        assertEquals(ZonedDateTime.parse("2100-02-28T09:00Z"),
+            ReminderEvaluator.nextAfter(leap, ZonedDateTime.parse("2099-03-01T00:00Z")))
+        assertNull(ReminderEvaluator.nextAfter(leap.copy(endDate = feb.toLocalDate()), feb))
     }
 
     @Test fun daylightSavingGapAndOverlap() {

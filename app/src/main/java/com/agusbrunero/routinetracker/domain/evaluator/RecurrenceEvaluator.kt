@@ -3,6 +3,7 @@ package com.agusbrunero.routinetracker.domain.evaluator
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.Routine
 import java.time.LocalDate
+import java.time.MonthDay
 import java.time.temporal.ChronoUnit
 
 object RecurrenceEvaluator {
@@ -25,11 +26,7 @@ object RecurrenceEvaluator {
                 val effectiveDay = if (targetDay > lengthOfMonth) lengthOfMonth else targetDay
                 targetDate.dayOfMonth == effectiveDay
             }
-            RecurrenceType.YEARLY -> {
-                val targetMonth = routine.dayOfYear?.month ?: routine.startDate.month
-                val targetDay = routine.dayOfYear?.dayOfMonth ?: routine.startDate.dayOfMonth
-                targetDate.month == targetMonth && targetDate.dayOfMonth == targetDay
-            }
+            RecurrenceType.YEARLY -> targetDate == yearlyDate(routine, targetDate.year)
             RecurrenceType.ONE_TIME -> {
                 targetDate == routine.startDate
             }
@@ -40,6 +37,10 @@ object RecurrenceEvaluator {
             }
         }
     }
+
+    // MonthDay.atYear resolves February 29 to February 28 in common years.
+    internal fun yearlyDate(routine: Routine, year: Int): LocalDate =
+        (routine.dayOfYear ?: MonthDay.from(routine.startDate)).atYear(year)
 
     private fun isDayOfWeekMatch(daysOfWeekBitmask: Int, date: LocalDate): Boolean {
         // java.time.DayOfWeek: MON=1, TUE=2, WED=3, THU=4, FRI=5, SAT=6, SUN=7

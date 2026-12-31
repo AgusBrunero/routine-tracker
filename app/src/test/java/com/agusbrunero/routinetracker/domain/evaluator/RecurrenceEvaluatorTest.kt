@@ -86,6 +86,24 @@ class RecurrenceEvaluatorTest {
     }
 
     @Test
+    fun leapDayOccursOnceOnTheLastDayOfFebruary() {
+        val routine = Routine(
+            title = "Anniversary", valueType = ValueType.CHECKBOX,
+            recurrenceType = RecurrenceType.YEARLY, dayOfYear = MonthDay.of(2, 29),
+            startDate = LocalDate.of(2024, 2, 29)
+        )
+        for (rule in listOf(routine, routine.copy(dayOfYear = null))) {
+            fun due(date: String) = RecurrenceEvaluator.isRoutineDueOnDate(rule, LocalDate.parse(date))
+            assertFalse(due("2023-02-28"))
+            assertTrue(due("2025-02-28"))
+            assertFalse(due("2025-03-01"))
+            assertFalse(due("2028-02-28"))
+            assertTrue(due("2028-02-29"))
+            assertTrue(due("2100-02-28"))
+        }
+    }
+
+    @Test
     fun oneTime_matchesOnlyStartDate() {
         val startDate = LocalDate.of(2026, 5, 10)
         val routine = Routine(

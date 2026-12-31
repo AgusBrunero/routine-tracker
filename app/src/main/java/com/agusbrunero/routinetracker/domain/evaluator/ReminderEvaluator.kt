@@ -3,7 +3,6 @@ package com.agusbrunero.routinetracker.domain.evaluator
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.Routine
 import java.time.LocalDate
-import java.time.MonthDay
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
@@ -35,10 +34,8 @@ object ReminderEvaluator {
                 month.withDayOfMonth(day.coerceIn(1, month.lengthOfMonth()))
             }
             RecurrenceType.YEARLY -> {
-                val day = routine.dayOfYear ?: MonthDay.from(routine.startDate)
-                // Feb 29 can be eight years apart across a non-leap century.
-                (first.year..first.year + 8).asSequence().filter(day::isValidYear)
-                    .map(day::atYear).firstOrNull { it >= first }
+                val candidate = RecurrenceEvaluator.yearlyDate(routine, first.year)
+                if (candidate >= first) candidate else RecurrenceEvaluator.yearlyDate(routine, first.year + 1)
             }
         } ?: return null
         if (!RecurrenceEvaluator.isRoutineDueOnDate(routine, date)) return null
