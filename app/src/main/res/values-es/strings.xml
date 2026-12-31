@@ -136,12 +136,11 @@
     <string name="appearance_gallery">Galería</string>
     <string name="appearance_park">En bici por la plaza</string>
     <string name="appearance_pick">Elegir una foto</string>
-    <string name="crop_title">Encuadrar foto</string>
     <string name="crop_frame">Área visible del banner</string>
-    <string name="crop_hint">Arrastrá la foto para moverla. Usá dos dedos o la barra para ajustar el zoom.</string>
     <string name="crop_apply">Aplicar</string>
     <string name="crop_reset">Restablecer</string>
-    <string name="crop_zoom">Zoom</string>
+    <string name="crop_zoom_in">Acercar</string>
+    <string name="crop_zoom_out">Alejar</string>
     <string name="crop_percent">%1$d %%</string>
     <string name="appearance_photo">Foto seleccionada</string>
     <string name="appearance_photo_error">No se pudo abrir la foto. Probá con otra imagen.</string>

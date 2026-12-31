@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.agusbrunero.routinetracker.R
+import com.agusbrunero.routinetracker.core.ui.components.ActionIconButton
 import com.agusbrunero.routinetracker.core.model.RoutineBanner
 import com.agusbrunero.routinetracker.core.model.RoutineIcon
 import com.agusbrunero.routinetracker.core.ui.*
@@ -79,9 +80,8 @@ internal fun AppearancePicker(
             TopAppBar(
                 title = { Text(stringResource(title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_cancel))
-                    }
+                    ActionIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_cancel),
+                        onClick = onBack)
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
@@ -95,9 +95,7 @@ internal fun AppearancePicker(
                 leadingIcon = { Icon(Icons.Default.Search, null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Default.Clear, stringResource(R.string.appearance_clear))
-                        }
+                        ActionIconButton(Icons.Default.Clear, stringResource(R.string.appearance_clear)) { query = "" }
                     }
                 },
                 singleLine = true,

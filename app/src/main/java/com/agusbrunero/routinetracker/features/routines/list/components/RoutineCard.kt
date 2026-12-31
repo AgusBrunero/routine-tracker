@@ -19,7 +19,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +33,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.agusbrunero.routinetracker.R
+import com.agusbrunero.routinetracker.core.ui.components.ActionIconButton
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.Routine
 import com.agusbrunero.routinetracker.core.model.ValueType
@@ -83,11 +83,8 @@ fun RoutineCard(
                     modifier = Modifier.weight(1f)
                 )
 
-                IconButton(onClick = { menuExpanded = true }) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = stringResource(R.string.routine_options, routine.title)
-                    )
+                ActionIconButton(Icons.Default.MoreVert, stringResource(R.string.routine_options, routine.title)) {
+                    menuExpanded = true
                 }
 
                 DropdownMenu(

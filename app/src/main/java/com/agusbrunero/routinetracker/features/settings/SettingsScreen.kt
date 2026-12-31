@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agusbrunero.routinetracker.R
+import com.agusbrunero.routinetracker.core.ui.components.ActionIconButton
 import com.agusbrunero.routinetracker.core.datastore.UserPreferences
 import com.agusbrunero.routinetracker.core.notifications.ReminderAccess
 import com.agusbrunero.routinetracker.core.ui.components.ReminderStatus
@@ -56,9 +57,8 @@ fun SettingsContent(state: SettingsUiState, name: String, onNameChange: (String)
                 OutlinedTextField(value = name, onValueChange = onNameChange, modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.settings_name)) }, singleLine = true, enabled = !state.isSaving,
                     trailingIcon = {
-                        IconButton(onClick = onSaveName, enabled = !state.isSaving && name.trim() != prefs.name) {
-                            Icon(Icons.Default.Check, contentDescription = stringResource(R.string.action_save))
-                        }
+                        ActionIconButton(Icons.Default.Check, stringResource(R.string.action_save),
+                            enabled = !state.isSaving && name.trim() != prefs.name, onClick = onSaveName)
                     })
                 Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.titleMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimensions.small)) {

@@ -6,7 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.view.WindowManager
 import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
@@ -127,25 +127,33 @@ class RoutineJourneyTest {
             icon(R.string.appearance_banner).performScrollTo().performClick()
             text(R.string.appearance_gallery).performClick()
             text(R.string.appearance_pick).performClick()
-            text(R.string.crop_title).assertIsDisplayed()
-            icon(R.string.crop_frame).performTouchInput {
+            val initial = english.getString(R.string.crop_percent, 100)
+            fun zoom() = icon(R.string.crop_frame).fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+            fun zoomIn() = icon(R.string.crop_frame).performTouchInput {
                 pinch(
                     start0 = center.copy(x = width * 0.4f), end0 = center.copy(x = width * 0.2f),
                     start1 = center.copy(x = width * 0.6f), end1 = center.copy(x = width * 0.8f)
                 )
             }
-            ui.onNodeWithText(english.getString(R.string.crop_percent, 100)).assertDoesNotExist()
-            text(R.string.crop_reset).performClick()
-            text(R.string.crop_title).assertIsDisplayed()
-            ui.onNodeWithText(english.getString(R.string.crop_percent, 100)).assertIsDisplayed()
-            icon(R.string.crop_zoom).performSemanticsAction(SemanticsActions.SetProgress) { it(2f) }
+            icon(R.string.crop_apply).assertIsDisplayed()
+            ui.onNodeWithText(english.getString(R.string.crop_apply)).assertDoesNotExist()
+            ui.onNode(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.SetProgress))
+                .assertDoesNotExist()
+            assertEquals(initial, zoom())
+            zoomIn()
+            assertNotEquals(initial, zoom())
+            icon(R.string.crop_frame).performTouchInput { doubleClick() }
+            assertEquals(initial, zoom())
+            zoomIn()
+            val appliedZoom = zoom()
+            assertNotEquals(initial, appliedZoom)
             icon(R.string.crop_frame).performTouchInput { swipeDown() }
             ui.activityRule.scenario.recreate()
-            waitFor(hasText(english.getString(R.string.crop_percent, 200))).assertIsDisplayed()
+            assertEquals(appliedZoom, zoom())
             val frame = icon(R.string.crop_frame).captureToImage().toPixelMap()
             val preview = frame[frame.width / 2, frame.height / 2]
             assertTrue(preview.red > 0.9f && preview.green < 0.1f)
-            text(R.string.crop_apply).performClick()
+            icon(R.string.crop_apply).performClick()
             waitFor(hasContentDescription(english.getString(R.string.action_save)) and isEnabled()).performClick()
             val options = hasContentDescription(english.getString(R.string.routine_options, title))
             waitFor(options)
@@ -153,8 +161,8 @@ class RoutineJourneyTest {
             assertEquals(RoutineBanner.PHOTO, routine.banner)
             val jpeg = runBlocking { requireNotNull(routines.getBannerPhoto(routine.id)) }
             val crop = android.graphics.BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)
-            assertEquals(320, crop.width)
-            assertEquals(107, crop.height)
+            assertTrue(crop.width in 1 until bitmap.width)
+            assertTrue(kotlin.math.abs(crop.width - 3 * crop.height) <= 1)
             val middle = crop.getPixel(crop.width / 2, crop.height / 2)
             assertTrue(android.graphics.Color.red(middle) > 240)
             assertTrue(android.graphics.Color.green(middle) < 15)
@@ -163,7 +171,7 @@ class RoutineJourneyTest {
             icon(R.string.appearance_banner).performClick()
             text(R.string.appearance_photo).assertIsSelected()
             text(R.string.appearance_pick).performClick()
-            text(R.string.crop_title).assertIsDisplayed()
+            icon(R.string.crop_frame).assertIsDisplayed()
             icon(R.string.action_cancel).performClick()
             file.delete()
             icon(R.string.action_save).performClick()

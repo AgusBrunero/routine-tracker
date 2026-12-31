@@ -5,9 +5,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -18,7 +18,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -31,11 +30,15 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.agusbrunero.routinetracker.R
+import com.agusbrunero.routinetracker.core.ui.components.ActionIconButton
 import com.agusbrunero.routinetracker.core.ui.Dimensions
 import com.agusbrunero.routinetracker.ui.theme.OnBluePrimary
 import com.agusbrunero.routinetracker.ui.theme.RoutineTrackerTheme
@@ -62,64 +65,23 @@ internal fun BannerCropScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.crop_title)) },
+                title = {},
                 navigationIcon = {
-                    IconButton(enabled = !applying, onClick = onCancel) {
-                        Icon(Icons.Default.Close, stringResource(R.string.action_cancel))
-                    }
+                    ActionIconButton(Icons.Default.Close, stringResource(R.string.action_cancel),
+                        enabled = !applying, onClick = onCancel)
                 },
                 actions = {
-                    TextButton(enabled = !applying, onClick = { onApply(crop) }) {
-                        Text(stringResource(R.string.crop_apply))
+                    ActionIconButton(Icons.Default.Check, stringResource(R.string.crop_apply), enabled = !applying) {
+                        onApply(crop)
                     }
                 }
             )
         }
     ) { padding ->
-        BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
-            val frame: @Composable (Modifier) -> Unit = { area ->
-                CropFrame(draft.source, crop, !applying, { change -> crop = change(crop) }, area)
-            }
-            val controls: @Composable (Modifier) -> Unit = { area ->
-                CropControls(crop.zoom, !applying, { crop = crop.transform(it) }, { crop = draft.initialCrop }, area)
-            }
-            if (maxWidth > maxHeight) {
-                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                    frame(Modifier.weight(1.5f).fillMaxHeight())
-                    controls(Modifier.weight(1f))
-                }
-            } else {
-                val controlsHeight = maxHeight / 2
-                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    frame(Modifier.weight(1f).fillMaxWidth())
-                    controls(Modifier.heightIn(max = controlsHeight).widthIn(max = Dimensions.bannerMaxWidth))
-                }
-            }
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            CropFrame(draft.source, crop, !applying, { change -> crop = change(crop) }, Modifier.fillMaxSize())
             if (applying) LinearProgressIndicator(Modifier.fillMaxWidth())
         }
-    }
-}
-
-@Composable
-private fun CropControls(
-    zoom: Float,
-    enabled: Boolean,
-    onZoom: (Float) -> Unit,
-    onReset: () -> Unit,
-    modifier: Modifier
-) {
-    val label = stringResource(R.string.crop_zoom)
-    Column(modifier.verticalScroll(rememberScrollState()).padding(Dimensions.medium)) {
-        Text(stringResource(R.string.crop_hint), style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(Dimensions.small))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.crop_percent, (zoom * 100).roundToInt()),
-                style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            TextButton(onClick = onReset, enabled = enabled) { Text(stringResource(R.string.crop_reset)) }
-        }
-        Slider(value = zoom, onValueChange = onZoom, valueRange = 1f..BannerCrop.MAX_ZOOM,
-            enabled = enabled, modifier = Modifier.semantics { contentDescription = label })
     }
 }
 
@@ -132,10 +94,39 @@ private fun CropFrame(
     modifier: Modifier
 ) {
     val label = stringResource(R.string.crop_frame)
+    val reset = stringResource(R.string.crop_reset)
+    val zoomIn = stringResource(R.string.crop_zoom_in)
+    val zoomOut = stringResource(R.string.crop_zoom_out)
+    val percent = stringResource(R.string.crop_percent, (crop.zoom * 100).roundToInt())
     val scrim = MaterialTheme.colorScheme.scrim
     val change by rememberUpdatedState(onChange)
     Canvas(
-        modifier.background(scrim).semantics { contentDescription = label }
+        modifier.background(scrim)
+            .semantics {
+                contentDescription = label
+                stateDescription = percent
+                if (enabled) {
+                    customActions = listOf(
+                        CustomAccessibilityAction(zoomIn) {
+                            change { it.transform(it.zoom + 0.5f) }
+                            true
+                        },
+                        CustomAccessibilityAction(zoomOut) {
+                            change { it.transform(it.zoom - 0.5f) }
+                            true
+                        },
+                        CustomAccessibilityAction(reset) {
+                            change { BannerCrop(image.width, image.height) }
+                            true
+                        }
+                    )
+                }
+            }
+            .pointerInput(image, enabled) {
+                if (enabled) detectTapGestures(onDoubleTap = {
+                    change { BannerCrop(image.width, image.height) }
+                })
+            }
             .pointerInput(image, enabled) {
                 if (!enabled) return@pointerInput
                 detectTransformGestures { centroid, pan, zoom, _ ->

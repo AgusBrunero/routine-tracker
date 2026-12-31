@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import com.agusbrunero.routinetracker.R
+import com.agusbrunero.routinetracker.core.ui.components.ActionTooltip
 import com.agusbrunero.routinetracker.core.model.RoutineBanner
 import com.agusbrunero.routinetracker.core.model.RoutineIcon
 import com.agusbrunero.routinetracker.core.ui.Dimensions
@@ -51,40 +52,44 @@ internal fun RoutineHeader(
     val currentIcon = choice?.let { stringResource(it.label) }
     val colors = MaterialTheme.colorScheme
     Box(modifier.fillMaxWidth().wrapContentWidth().widthIn(max = Dimensions.bannerMaxWidth)) {
-        Box(
-            Modifier.padding(bottom = Dimensions.bannerIconDiameter / 2)
-                .clip(MaterialTheme.shapes.extraLarge)
-                .clickable(role = Role.Button, onClick = onBannerClick)
-                .semantics {
-                    contentDescription = bannerLabel
-                    stateDescription = currentBanner
-                }
-        ) {
-            BannerArtwork(banner, photo)
-            Icon(
-                Icons.Default.Edit, null,
-                Modifier.align(Alignment.TopEnd).padding(Dimensions.compact)
-                    .background(colors.scrim.copy(alpha = 0.45f), CircleShape)
-                    .padding(Dimensions.small).size(Dimensions.compactIcon),
-                tint = OnBluePrimary
-            )
+        ActionTooltip(bannerLabel, Modifier.padding(bottom = Dimensions.bannerIconDiameter / 2)) {
+            Box(
+                Modifier
+                    .clip(MaterialTheme.shapes.extraLarge)
+                    .clickable(role = Role.Button, onClick = onBannerClick)
+                    .semantics {
+                        contentDescription = bannerLabel
+                        stateDescription = currentBanner
+                    }
+            ) {
+                BannerArtwork(banner, photo)
+                Icon(
+                    Icons.Default.Edit, null,
+                    Modifier.align(Alignment.TopEnd).padding(Dimensions.compact)
+                        .background(colors.scrim.copy(alpha = 0.45f), CircleShape)
+                        .padding(Dimensions.small).size(Dimensions.compactIcon),
+                    tint = OnBluePrimary
+                )
+            }
         }
-        Box(
-            Modifier.align(Alignment.BottomCenter).size(Dimensions.bannerIconDiameter)
-                .background(colors.background, CircleShape).padding(Dimensions.bannerIconRing)
-                .clip(CircleShape).background(colors.primaryContainer)
-                .clickable(role = Role.Button, onClick = onIconClick)
-                .semantics {
-                    contentDescription = iconLabel
-                    if (currentIcon != null) stateDescription = currentIcon
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            val glyph = Modifier.size(Dimensions.bannerIconGlyph)
-            if (choice == null) {
-                Icon(Icons.Default.Add, null, glyph, tint = colors.onPrimaryContainer)
-            } else {
-                Icon(painterResource(choice.drawable), null, glyph, tint = colors.onPrimaryContainer)
+        ActionTooltip(iconLabel, Modifier.align(Alignment.BottomCenter)) {
+            Box(
+                Modifier.size(Dimensions.bannerIconDiameter)
+                    .background(colors.background, CircleShape).padding(Dimensions.bannerIconRing)
+                    .clip(CircleShape).background(colors.primaryContainer)
+                    .clickable(role = Role.Button, onClick = onIconClick)
+                    .semantics {
+                        contentDescription = iconLabel
+                        if (currentIcon != null) stateDescription = currentIcon
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                val glyph = Modifier.size(Dimensions.bannerIconGlyph)
+                if (choice == null) {
+                    Icon(Icons.Default.Add, null, glyph, tint = colors.onPrimaryContainer)
+                } else {
+                    Icon(painterResource(choice.drawable), null, glyph, tint = colors.onPrimaryContainer)
+                }
             }
         }
     }

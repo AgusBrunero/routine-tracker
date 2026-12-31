@@ -41,6 +41,7 @@ import com.agusbrunero.routinetracker.core.ui.Dimensions
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agusbrunero.routinetracker.R
+import com.agusbrunero.routinetracker.core.ui.components.ActionTooltip
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.Routine
 import com.agusbrunero.routinetracker.core.model.ValueType
@@ -123,15 +124,15 @@ fun RoutineListContent(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddRoutineClick,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string.add_routine_content_description)
-                )
+            val label = stringResource(R.string.add_routine_content_description)
+            ActionTooltip(label) {
+                FloatingActionButton(
+                    onClick = onAddRoutineClick,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = label)
+                }
             }
         }
     ) { innerPadding ->

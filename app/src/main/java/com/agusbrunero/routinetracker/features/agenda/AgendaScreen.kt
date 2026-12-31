@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agusbrunero.routinetracker.R
+import com.agusbrunero.routinetracker.core.ui.components.ActionIconButton
 import com.agusbrunero.routinetracker.core.model.*
 import com.agusbrunero.routinetracker.core.ui.Dimensions
 import com.agusbrunero.routinetracker.ui.theme.RoutineTrackerTheme
@@ -170,12 +171,12 @@ private fun AgendaDayContent(
     Column(Modifier.fillMaxSize().padding(horizontal = Dimensions.medium)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
-            IconButton(onClick = { onDateSelected(state.date.minusDays(1)) }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.agenda_previous_day))
+            ActionIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.agenda_previous_day)) {
+                onDateSelected(state.date.minusDays(1))
             }
             TextButton(onClick = onPickDate) { Text(state.date.format(formatter)) }
-            IconButton(onClick = { onDateSelected(state.date.plusDays(1)) }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.agenda_next_day))
+            ActionIconButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.agenda_next_day)) {
+                onDateSelected(state.date.plusDays(1))
             }
         }
 

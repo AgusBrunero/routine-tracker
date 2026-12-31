@@ -67,6 +67,9 @@ The app follows **Modern Android Architecture** guidelines using standard Jetpac
 - **Design System & Styling**:
   - Use Material 3 (`androidx.compose.material3`) tokens (`MaterialTheme.colorScheme`, `MaterialTheme.typography`, `MaterialTheme.shapes`).
   - Do NOT hardcode colors or dimensions (`dp`/`sp`). Use central theme/dimension tokens.
+- **Minimal UI copy and icon actions**:
+  - Keep visible text minimal. Omit redundant titles, labels and instructions when the interaction is clear without them. Use a familiar symbol alone when it communicates the action clearly.
+  - Give every icon-only button a concise, localized Material 3 tooltip on long press and pointer hover. Keep an equivalent accessible label for screen readers. Never require a tooltip to understand an ambiguous action.
 
 ---
 

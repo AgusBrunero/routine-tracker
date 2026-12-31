@@ -36,8 +36,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
@@ -69,6 +67,7 @@ import com.agusbrunero.routinetracker.core.ui.Dimensions
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agusbrunero.routinetracker.R
+import com.agusbrunero.routinetracker.core.ui.components.ActionIconButton
 import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.ValueType
 import com.agusbrunero.routinetracker.core.notifications.ReminderAccess
@@ -276,26 +275,15 @@ fun RoutineEditorContent(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_cancel)
-                        )
-                    }
+                    ActionIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_cancel),
+                        onClick = onBackClick)
                 },
                 actions = {
-                    IconButton(
-                        onClick = onSaveClick,
-                        enabled = !uiState.isSaving && !uiState.isLoading && !uiState.importingPhoto
-                    ) {
-                        if (uiState.isSaving) {
-                            CircularProgressIndicator(modifier = Modifier.padding(Dimensions.small))
-                        } else {
-                            Icon(
-                                imageVector = Icons.Default.Check,
-                                contentDescription = stringResource(R.string.action_save)
-                            )
-                        }
+                    if (uiState.isSaving) {
+                        CircularProgressIndicator(modifier = Modifier.padding(Dimensions.small))
+                    } else {
+                        ActionIconButton(Icons.Default.Check, stringResource(R.string.action_save),
+                            enabled = !uiState.isLoading && !uiState.importingPhoto, onClick = onSaveClick)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -601,11 +589,9 @@ fun RoutineEditorContent(
                         readOnly = true,
                         label = { Text(stringResource(R.string.label_start_date)) },
                         trailingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.DateRange,
-                                contentDescription = stringResource(R.string.label_start_date),
-                                modifier = Modifier.clickable { showDatePicker = true }
-                            )
+                            ActionIconButton(Icons.Default.DateRange, stringResource(R.string.label_start_date)) {
+                                showDatePicker = true
+                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -687,18 +673,12 @@ fun RoutineEditorContent(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(Dimensions.extraSmall)) {
                         if (uiState.reminderTime != null) {
-                            IconButton(onClick = { onReminderTimeChanged(null) }) {
-                                Icon(
-                                    imageVector = Icons.Default.Clear,
-                                    contentDescription = stringResource(R.string.label_clear_time)
-                                )
+                            ActionIconButton(Icons.Default.Clear, stringResource(R.string.label_clear_time)) {
+                                onReminderTimeChanged(null)
                             }
                         }
-                        IconButton(onClick = { showTimePicker = true }) {
-                            Icon(
-                                imageVector = Icons.Default.DateRange,
-                                contentDescription = stringResource(R.string.label_select_time)
-                            )
+                        ActionIconButton(Icons.Default.DateRange, stringResource(R.string.label_select_time)) {
+                            showTimePicker = true
                         }
                     }
                 }
