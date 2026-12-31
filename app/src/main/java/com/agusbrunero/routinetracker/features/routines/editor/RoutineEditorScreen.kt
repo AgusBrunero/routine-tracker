@@ -10,8 +10,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -72,7 +70,6 @@ import com.agusbrunero.routinetracker.core.model.RecurrenceType
 import com.agusbrunero.routinetracker.core.model.ValueType
 import com.agusbrunero.routinetracker.core.notifications.ReminderAccess
 import com.agusbrunero.routinetracker.core.ui.components.ReminderStatus
-import com.agusbrunero.routinetracker.core.ui.components.WheelPicker
 import com.agusbrunero.routinetracker.ui.theme.RoutineTrackerTheme
 import java.time.Instant
 import java.time.LocalDate
@@ -165,7 +162,7 @@ fun RoutineEditorScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RoutineEditorContent(
     uiState: RoutineEditorUiState,
@@ -475,146 +472,54 @@ fun RoutineEditorContent(
                     }
                 }
 
-                // 1) DAYS_OF_WEEK UI
-                if (uiState.recurrenceType == RecurrenceType.DAYS_OF_WEEK) {
-                    Column(verticalArrangement = Arrangement.spacedBy(Dimensions.small)) {
-                        Text(
-                            text = stringResource(R.string.label_days_of_week),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(Dimensions.extraSmall),
-                            verticalArrangement = Arrangement.spacedBy(Dimensions.extraSmall)
-                        ) {
-                            val dayList = listOf(
-                                1 to R.string.day_mon,
-                                2 to R.string.day_tue,
-                                4 to R.string.day_wed,
-                                8 to R.string.day_thu,
-                                16 to R.string.day_fri,
-                                32 to R.string.day_sat,
-                                64 to R.string.day_sun
-                            )
-                            dayList.forEach { (bit, nameRes) ->
-                                val isSelected = (uiState.daysOfWeekBitmask and bit) != 0
-                                FilterChip(
-                                    selected = isSelected,
-                                    onClick = { onDayOfWeekToggled(bit) },
-                                    label = { Text(stringResource(nameRes)) }
-                                )
-                            }
-                        }
-                        if (uiState.daysOfWeekError) {
-                            Text(
-                                text = stringResource(R.string.error_days_of_week_empty),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-                    }
-                }
-
-                // 2) MONTHLY UI
-                if (uiState.recurrenceType == RecurrenceType.MONTHLY) {
-                    Column(verticalArrangement = Arrangement.spacedBy(Dimensions.small)) {
-                        Text(
-                            text = stringResource(R.string.label_day_of_month),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        WheelPicker(
-                            items = (1..31).toList(),
-                            selectedItem = uiState.dayOfMonth,
-                            onItemSelected = onDayOfMonthChanged,
-                            labelProvider = { it.toString() }
-                        )
-                    }
-                }
-
-                // 3) YEARLY UI
-                if (uiState.recurrenceType == RecurrenceType.YEARLY) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(Dimensions.medium)
-                    ) {
-                        val monthNames = remember {
-                            mapOf<Int, Int>(
-                                1 to R.string.month_1, 2 to R.string.month_2, 3 to R.string.month_3,
-                                4 to R.string.month_4, 5 to R.string.month_5, 6 to R.string.month_6,
-                                7 to R.string.month_7, 8 to R.string.month_8, 9 to R.string.month_9,
-                                10 to R.string.month_10, 11 to R.string.month_11, 12 to R.string.month_12
-                            )
-                        }
-                        val resolvedMonthNames: Map<Int, String> = monthNames.mapValues { (_, resId) ->
-                            stringResource(resId)
-                        }
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimensions.small)) {
-                            Text(
-                                text = stringResource(R.string.label_day_of_year_month),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            WheelPicker(
-                                items = (1..12).toList(),
-                                selectedItem = uiState.yearMonth,
-                                onItemSelected = onYearMonthChanged,
-                                labelProvider = { mVal -> resolvedMonthNames[mVal] ?: "" }
-                            )
-                        }
-
-                        val maxDays = uiState.maxYearDay
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimensions.small)) {
-                            Text(
-                                text = stringResource(R.string.label_day_of_year_day),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            WheelPicker(
-                                items = (1..maxDays).toList(),
-                                selectedItem = uiState.yearDay.coerceAtMost(maxDays),
-                                onItemSelected = onYearDayChanged,
-                                labelProvider = { it.toString() }
-                            )
-                        }
-                    }
-                }
-
-                // 4) ONE_TIME UI
-                if (uiState.recurrenceType == RecurrenceType.ONE_TIME) {
-                    val formattedDate = uiState.startDate.format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(configuration.locales[0]))
-                    OutlinedTextField(
-                        value = formattedDate,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(stringResource(R.string.label_start_date)) },
-                        trailingIcon = {
-                            ActionIconButton(Icons.Default.DateRange, stringResource(R.string.label_start_date)) {
-                                showDatePicker = true
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { showDatePicker = true }
+                when (uiState.recurrenceType) {
+                    RecurrenceType.DAYS_OF_WEEK -> WeekdaySelector(
+                        bitmask = uiState.daysOfWeekBitmask,
+                        showError = uiState.daysOfWeekError,
+                        onToggle = onDayOfWeekToggled
                     )
-                }
-
-                // 5) EVERY_N_DAYS UI
-                if (uiState.recurrenceType == RecurrenceType.EVERY_N_DAYS) {
-                    OutlinedTextField(
-                        value = uiState.recurrenceInterval.toString(),
-                        onValueChange = { input ->
-                            input.toIntOrNull()?.let { onRecurrenceIntervalChanged(it) }
-                        },
-                        label = { Text(stringResource(R.string.label_every_n_days)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        isError = uiState.recurrenceIntervalError,
-                        supportingText = if (uiState.recurrenceIntervalError) {
-                            { Text(stringResource(R.string.error_every_n_days_invalid)) }
-                        } else null,
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
+                    RecurrenceType.MONTHLY -> RecurringDaySelector(
+                        selectedDay = uiState.dayOfMonth,
+                        onDaySelected = onDayOfMonthChanged
                     )
+                    RecurrenceType.YEARLY -> RecurringDaySelector(
+                        selectedDay = uiState.yearDay,
+                        onDaySelected = onYearDayChanged,
+                        month = uiState.yearMonth,
+                        onMonthSelected = onYearMonthChanged
+                    )
+                    RecurrenceType.ONE_TIME -> {
+                        val formattedDate = uiState.startDate.format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(configuration.locales[0]))
+                        OutlinedTextField(
+                            value = formattedDate,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text(stringResource(R.string.label_start_date)) },
+                            trailingIcon = {
+                                ActionIconButton(Icons.Default.DateRange, stringResource(R.string.label_start_date)) {
+                                    showDatePicker = true
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showDatePicker = true }
+                        )
+                    }
+                    RecurrenceType.EVERY_N_DAYS ->
+                        OutlinedTextField(
+                            value = uiState.recurrenceInterval.toString(),
+                            onValueChange = { input ->
+                                input.toIntOrNull()?.let { onRecurrenceIntervalChanged(it) }
+                            },
+                            label = { Text(stringResource(R.string.label_every_n_days)) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            isError = uiState.recurrenceIntervalError,
+                            supportingText = if (uiState.recurrenceIntervalError) {
+                                { Text(stringResource(R.string.error_every_n_days_invalid)) }
+                            } else null,
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                 }
 
                 Spacer(modifier = Modifier.height(Dimensions.small))

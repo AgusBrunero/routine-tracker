@@ -24,10 +24,6 @@
     <string name="label_target_value">Objetivo</string>
     <string name="label_unit">Unidad</string>
     <string name="label_recurrence_type">Repetición</string>
-    <string name="label_days_of_week">Seleccioná los días de la semana</string>
-    <string name="label_day_of_month">Seleccioná el día</string>
-    <string name="label_day_of_year_month">Mes</string>
-    <string name="label_day_of_year_day">Día</string>
     <string name="label_every_n_days">Cada N días (1–365)</string>
     <string name="label_start_date">Fecha de inicio / Fecha</string>
     <string name="label_carry_over">Trasladar tareas sin completar</string>
@@ -59,25 +55,41 @@
     <string name="recurrence_yearly">Día del año</string>
     <string name="recurrence_one_time">Una sola vez</string>
     <string name="recurrence_every_n_days">Cada N días</string>
-    <string name="day_mon">Lun</string>
-    <string name="day_tue">Mar</string>
-    <string name="day_wed">Mié</string>
-    <string name="day_thu">Jue</string>
-    <string name="day_fri">Vie</string>
-    <string name="day_sat">Sáb</string>
-    <string name="day_sun">Dom</string>
-    <string name="month_1">Enero</string>
-    <string name="month_2">Febrero</string>
-    <string name="month_3">Marzo</string>
-    <string name="month_4">Abril</string>
-    <string name="month_5">Mayo</string>
-    <string name="month_6">Junio</string>
-    <string name="month_7">Julio</string>
-    <string name="month_8">Agosto</string>
-    <string name="month_9">Septiembre</string>
-    <string name="month_10">Octubre</string>
-    <string name="month_11">Noviembre</string>
-    <string name="month_12">Diciembre</string>
+    <string-array name="weekday_initials">
+        <item>L</item>
+        <item>M</item>
+        <item>X</item>
+        <item>J</item>
+        <item>V</item>
+        <item>S</item>
+        <item>D</item>
+    </string-array>
+    <string-array name="weekday_short">
+        <item>Lun</item>
+        <item>Mar</item>
+        <item>Mié</item>
+        <item>Jue</item>
+        <item>Vie</item>
+        <item>Sáb</item>
+        <item>Dom</item>
+    </string-array>
+    <string-array name="month_names">
+        <item>Enero</item>
+        <item>Febrero</item>
+        <item>Marzo</item>
+        <item>Abril</item>
+        <item>Mayo</item>
+        <item>Junio</item>
+        <item>Julio</item>
+        <item>Agosto</item>
+        <item>Septiembre</item>
+        <item>Octubre</item>
+        <item>Noviembre</item>
+        <item>Diciembre</item>
+    </string-array>
+    <string name="monthly_short_hint">Si el mes tiene menos días, la rutina se aplica el último día del mes.</string>
+    <string name="yearly_february_hint">En años no bisiestos, la rutina se aplica el 28 de febrero.</string>
+    <string name="schedule_last_february">Anualmente (último día de febrero)</string>
     <string name="badge_carry_over">Trasladar pendientes</string>
     <string name="badge_reminder">Recordatorio: %1$s</string>
     <string name="agenda_title">Agenda</string>

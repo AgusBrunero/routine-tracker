@@ -10,7 +10,9 @@ object Dimensions {
     val large = 24.dp
     val extraLarge = 32.dp
     val cardElevation = 2.dp
-    val wheelItemHeight = 44.dp
+    val calendarMaxWidth = 420.dp
+    val calendarDayDiameter = 40.dp
+    val weekdayMaxDiameter = 52.dp
     val fabClearance = 88.dp
     val thinBorder = 1.dp
     val compactIcon = 20.dp

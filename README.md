@@ -4,6 +4,10 @@ An offline Android app for creating recurring routines, logging checkboxes, nume
 
 Routine history and preferences stay on the device. Uninstalling the app removes its data. Analytics and streaks are planned.
 
+## Recurrence
+
+Choose weekdays in a single row or select a day number for monthly and yearly routines. If the selected monthly day does not exist, the routine falls on the last day of that month. Annual February 29 routines appear on February 28 in non-leap years. The same rule applies to reminders.
+
 ## Routine appearance
 
 Tap the banner above the title to choose a color, an illustration or a photo. Tap a tab or swipe between tabs. The circle on the lower edge opens the icon picker. You can search in Spanish or English, including without accents. The chosen icon also appears in Routines and Agenda.

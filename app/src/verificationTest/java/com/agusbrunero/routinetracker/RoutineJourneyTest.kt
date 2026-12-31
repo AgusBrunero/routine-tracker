@@ -300,6 +300,48 @@ class RoutineJourneyTest {
         }
     }
 
+    @Test fun monthlyAndYearlySelectionsRespectMonthLengthsAndPersist() {
+        val title = PREFIX + "Anniversary"
+        val months = english.resources.getStringArray(R.array.month_names)
+        fun day(number: Int) = ui.onNodeWithText(number.toString())
+        fun month(number: Int) = waitFor(hasText(months[number - 1]))
+        navigate(R.string.routine_list_title)
+        icon(R.string.add_routine_content_description).performClick()
+        text(R.string.label_title).performTextReplacement(title)
+        text(R.string.recurrence_days_of_week).performScrollTo().performClick()
+        text(R.string.recurrence_monthly).performClick()
+        day(28).performScrollTo().performClick()
+        ui.onNodeWithText(english.getString(R.string.monthly_short_hint)).assertDoesNotExist()
+        for (n in 29..31) {
+            day(n).performScrollTo().performClick().assertIsSelected()
+            text(R.string.monthly_short_hint).performScrollTo().assertIsDisplayed()
+        }
+        text(R.string.recurrence_monthly).performScrollTo().performClick()
+        text(R.string.recurrence_yearly).performClick()
+        day(31).performScrollTo().performClick()
+        month(1).performScrollTo().performClick()
+        month(4).performClick()
+        day(31).assertDoesNotExist()
+        day(30).assertIsSelected()
+        month(4).performScrollTo().performClick()
+        month(2).performClick()
+        day(30).assertDoesNotExist()
+        day(29).performScrollTo().assertIsSelected()
+        text(R.string.yearly_february_hint).performScrollTo().assertIsDisplayed()
+        day(28).performClick()
+        ui.onNodeWithText(english.getString(R.string.yearly_february_hint)).assertDoesNotExist()
+        day(29).performClick()
+        icon(R.string.action_save).performClick()
+        val options = hasContentDescription(english.getString(R.string.routine_options, title))
+        waitFor(options).performClick()
+        val saved = runBlocking { routines.getAllActiveRoutinesOneShot().single { it.title == title } }
+        assertEquals(java.time.MonthDay.of(2, 29), saved.dayOfYear)
+        text(R.string.action_edit).performClick()
+        month(2).performScrollTo().assertIsDisplayed()
+        day(29).performScrollTo().assertIsSelected()
+        day(30).assertDoesNotExist()
+    }
+
     @Test fun recurrenceMenuDatePickerAndIntervalKeepAppLanguage() {
         val title = PREFIX + "Plants"
         navigate(R.string.routine_list_title)

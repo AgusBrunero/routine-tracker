@@ -23,8 +23,13 @@ object RecurrenceFormatter {
             }
             RecurrenceType.YEARLY -> {
                 val date = routine.dayOfYear?.atYear(2024) ?: routine.startDate
-                val formatted = DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMd"), locale).format(date)
-                context.getString(R.string.schedule_yearly, formatted)
+                if (date.monthValue == 2 && date.dayOfMonth == 29) {
+                    context.getString(R.string.schedule_last_february)
+                } else {
+                    val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMd")
+                    val formatted = DateTimeFormatter.ofPattern(pattern, locale).format(date)
+                    context.getString(R.string.schedule_yearly, formatted)
+                }
             }
             RecurrenceType.ONE_TIME -> context.getString(R.string.schedule_once, routine.startDate.format(dateFormatter))
             RecurrenceType.EVERY_N_DAYS -> if (routine.recurrenceInterval == 1) context.getString(R.string.schedule_daily)
