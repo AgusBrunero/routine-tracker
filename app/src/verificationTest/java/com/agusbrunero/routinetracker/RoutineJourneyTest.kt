@@ -5,6 +5,8 @@ import android.app.Instrumentation
 import android.content.Intent
 import android.net.Uri
 import android.view.WindowManager
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
@@ -106,6 +108,9 @@ class RoutineJourneyTest {
         val file = File(testApp.cacheDir, "garden.png")
         val bitmap = android.graphics.Bitmap.createBitmap(640, 960, android.graphics.Bitmap.Config.ARGB_8888)
         bitmap.eraseColor(android.graphics.Color.GREEN)
+        android.graphics.Canvas(bitmap).drawRect(
+            0f, 0f, 640f, 320f, android.graphics.Paint().apply { color = android.graphics.Color.RED }
+        )
         file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         // Intercept the picker intent so no personal photos are opened during automation.
         val monitor = object : Instrumentation.ActivityMonitor() {
@@ -122,6 +127,25 @@ class RoutineJourneyTest {
             icon(R.string.appearance_banner).performScrollTo().performClick()
             text(R.string.appearance_gallery).performClick()
             text(R.string.appearance_pick).performClick()
+            text(R.string.crop_title).assertIsDisplayed()
+            icon(R.string.crop_frame).performTouchInput {
+                pinch(
+                    start0 = center.copy(x = width * 0.4f), end0 = center.copy(x = width * 0.2f),
+                    start1 = center.copy(x = width * 0.6f), end1 = center.copy(x = width * 0.8f)
+                )
+            }
+            ui.onNodeWithText(english.getString(R.string.crop_percent, 100)).assertDoesNotExist()
+            text(R.string.crop_reset).performClick()
+            text(R.string.crop_title).assertIsDisplayed()
+            ui.onNodeWithText(english.getString(R.string.crop_percent, 100)).assertIsDisplayed()
+            icon(R.string.crop_zoom).performSemanticsAction(SemanticsActions.SetProgress) { it(2f) }
+            icon(R.string.crop_frame).performTouchInput { swipeDown() }
+            ui.activityRule.scenario.recreate()
+            waitFor(hasText(english.getString(R.string.crop_percent, 200))).assertIsDisplayed()
+            val frame = icon(R.string.crop_frame).captureToImage().toPixelMap()
+            val preview = frame[frame.width / 2, frame.height / 2]
+            assertTrue(preview.red > 0.9f && preview.green < 0.1f)
+            text(R.string.crop_apply).performClick()
             waitFor(hasContentDescription(english.getString(R.string.action_save)) and isEnabled()).performClick()
             val options = hasContentDescription(english.getString(R.string.routine_options, title))
             waitFor(options)
@@ -129,10 +153,22 @@ class RoutineJourneyTest {
             assertEquals(RoutineBanner.PHOTO, routine.banner)
             val jpeg = runBlocking { requireNotNull(routines.getBannerPhoto(routine.id)) }
             val crop = android.graphics.BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)
-            assertEquals(640, crop.width)
-            assertEquals(213, crop.height)
-            file.delete()
+            assertEquals(320, crop.width)
+            assertEquals(107, crop.height)
+            val middle = crop.getPixel(crop.width / 2, crop.height / 2)
+            assertTrue(android.graphics.Color.red(middle) > 240)
+            assertTrue(android.graphics.Color.green(middle) < 15)
             waitFor(options).performClick()
+            text(R.string.action_edit).performClick()
+            icon(R.string.appearance_banner).performClick()
+            text(R.string.appearance_photo).assertIsSelected()
+            text(R.string.appearance_pick).performClick()
+            text(R.string.crop_title).assertIsDisplayed()
+            icon(R.string.action_cancel).performClick()
+            file.delete()
+            icon(R.string.action_save).performClick()
+            waitFor(options).performClick()
+            assertArrayEquals(jpeg, runBlocking { routines.getBannerPhoto(routine.id) })
             text(R.string.action_edit).performClick()
             icon(R.string.appearance_banner).performClick()
             text(R.string.appearance_photo).assertIsSelected()

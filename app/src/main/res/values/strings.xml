@@ -155,6 +155,13 @@
     <string name="appearance_gallery">Gallery</string>
     <string name="appearance_park">Cycling in the park</string>
     <string name="appearance_pick">Choose a photo</string>
+    <string name="crop_title">Frame photo</string>
+    <string name="crop_frame">Visible banner area</string>
+    <string name="crop_hint">Drag the photo to move it. Pinch or use the slider to zoom.</string>
+    <string name="crop_apply">Apply</string>
+    <string name="crop_reset">Reset</string>
+    <string name="crop_zoom">Zoom</string>
+    <string name="crop_percent">%1$d%%</string>
     <string name="appearance_photo">Selected photo</string>
     <string name="appearance_photo_error">Could not open the photo. Try another image.</string>
     <string name="appearance_gallery_info">Only a cropped copy will be saved on this device.</string>

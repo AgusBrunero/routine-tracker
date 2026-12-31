@@ -93,7 +93,7 @@ internal fun RoutineHeader(
 @Composable
 internal fun BannerArtwork(banner: RoutineBanner, photo: ImageBitmap?) {
     val choice = bannerCatalog.getValue(banner)
-    Box(Modifier.fillMaxWidth().aspectRatio(BannerImages.ASPECT.toFloat())
+    Box(Modifier.fillMaxWidth().aspectRatio(BannerCrop.ASPECT.toFloat())
         .background(choice.color ?: BannerColors.Blue)) {
         when {
             choice.artwork != null -> Image(

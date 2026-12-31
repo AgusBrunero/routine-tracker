@@ -14,6 +14,7 @@ data class RoutineEditorUiState(
     val banner: RoutineBanner = RoutineBanner.BLUE,
     val icon: RoutineIcon? = null,
     val photo: BannerPhoto? = null,
+    val draft: BannerDraft? = null,
     val importingPhoto: Boolean = false,
     val photoError: Boolean = false,
     val description: String = "",

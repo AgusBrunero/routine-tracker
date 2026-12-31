@@ -106,6 +106,18 @@ fun RoutineEditorScreen(
         }
     }
 
+    uiState.draft?.let { draft ->
+        BackHandler { viewModel.cancelCrop() }
+        BannerCropScreen(
+            draft = draft,
+            applying = uiState.importingPhoto,
+            onCancel = viewModel::cancelCrop,
+            onApply = viewModel::applyCrop,
+            modifier = modifier
+        )
+        return
+    }
+
     picker?.let { page ->
         BackHandler { picker = null }
         AppearancePicker(

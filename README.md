@@ -8,7 +8,9 @@ Routine history and preferences stay on the device. Uninstalling the app removes
 
 Tap the banner above the title to choose a color, an illustration or a photo. Tap a tab or swipe between tabs. The circle on the lower edge opens the icon picker. You can search in Spanish or English, including without accents. The chosen icon also appears in Routines and Agenda.
 
-The gallery uses Android’s system picker. The app stores a centered 3:1 JPEG crop locally when you save the routine. It does not index your library or need ongoing access to the source photo. Replacing the photo or deleting the routine removes the stored crop. Canceling the editor leaves the saved design unchanged.
+After choosing a photo with Android’s system picker, drag it inside the 3:1 frame. Pinch or use the slider to zoom up to 5×. Reset restores the centered view. Apply previews your selection in the editor. Cancel keeps the previous banner.
+
+Saving the routine stores only the selected JPEG crop locally. To include an area outside a saved crop, choose the original again. The app does not index your library or need ongoing access to the source photo. Replacing the photo or deleting the routine removes the stored crop.
 
 ## Building and testing
 

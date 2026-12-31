@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -53,6 +54,31 @@ class RoutineEditorViewModelTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun pickingIsProvisionalAndAnEncodingFailureKeepsThePreviousBanner() = runTest(testDispatcher) {
+        val images = mockk<BannerImages>()
+        val draft = mockk<BannerDraft>()
+        val crop = BannerCrop(600, 900)
+        coEvery { images.fromPicker(any()) } returns draft
+        coEvery { images.render(draft, crop) } returns null
+        val vm = RoutineEditorViewModel(routineRepository, SavedStateHandle(), images, testDispatcher)
+        vm.onTitleChanged("Park")
+        vm.onBannerChanged(RoutineBanner.PARK_RIDE)
+        vm.onPhotoPicked(mockk())
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals(draft, vm.uiState.value.draft)
+        vm.saveRoutine()
+        vm.applyCrop(crop)
+        vm.applyCrop(crop)
+        testDispatcher.scheduler.advanceUntilIdle()
+        coVerify(exactly = 0) { routineRepository.upsertRoutine(any()) }
+        coVerify(exactly = 1) { images.render(draft, crop) }
+        assertEquals(RoutineBanner.PARK_RIDE, vm.uiState.value.banner)
+        assertNull(vm.uiState.value.draft)
+        assertTrue(vm.uiState.value.photoError)
+        assertFalse(vm.uiState.value.importingPhoto)
     }
 
     @Test

@@ -93,10 +93,25 @@ class RoutineEditorViewModel @Inject constructor(
     fun onPhotoPicked(uri: Uri) {
         _uiState.update { it.copy(importingPhoto = true, photoError = false) }
         viewModelScope.launch {
-            val photo = images.fromPicker(uri)
+            val draft = images.fromPicker(uri)
+            _uiState.update { it.copy(draft = draft, importingPhoto = false, photoError = draft == null) }
+        }
+    }
+
+    fun cancelCrop() {
+        _uiState.update { if (it.importingPhoto) it else it.copy(draft = null) }
+    }
+
+    fun applyCrop(crop: BannerCrop) {
+        val current = _uiState.value
+        val draft = current.draft ?: return
+        if (current.importingPhoto) return
+        _uiState.update { it.copy(importingPhoto = true) }
+        viewModelScope.launch {
+            val photo = images.render(draft, crop)
             _uiState.update { state ->
-                if (photo == null) state.copy(importingPhoto = false, photoError = true)
-                else state.copy(banner = RoutineBanner.PHOTO, photo = photo, importingPhoto = false)
+                if (photo == null) state.copy(draft = null, importingPhoto = false, photoError = true)
+                else state.copy(banner = RoutineBanner.PHOTO, photo = photo, draft = null, importingPhoto = false)
             }
         }
     }
@@ -194,7 +209,9 @@ class RoutineEditorViewModel @Inject constructor(
 
     fun saveRoutine() {
         val currentState = _uiState.value
-        if (currentState.isLoading || currentState.importingPhoto || currentState.isSaving || currentState.isSaved) return
+        if (currentState.isLoading || currentState.importingPhoto || currentState.draft != null ||
+            currentState.isSaving || currentState.isSaved
+        ) return
         val target = currentState.targetValue.trim().replace(',', '.')
         val parsedTargetValue = target.toFloatOrNull()?.takeIf { it.isFinite() && it > 0 }
         val titleError = currentState.title.isBlank()
