@@ -62,10 +62,18 @@ class RoutineJourneyTest {
     private fun icon(id: Int) = waitFor(hasContentDescription(english.getString(id)))
     private fun navigate(id: Int) = waitFor(hasText(english.getString(id)) and hasClickAction()).performClick()
 
+    private fun assertIconCenteredOnBannerEdge() {
+        val banner = icon(R.string.appearance_banner).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val circle = icon(R.string.appearance_icon).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertEquals(banner.center.x, circle.center.x, 1f)
+        assertEquals(banner.bottom, circle.center.y, 1f)
+    }
+
     @Test fun searchSwipeChooseSaveReopenAndClearAppearance() {
         val title = PREFIX + "Ride"
         navigate(R.string.routine_list_title)
         icon(R.string.add_routine_content_description).performClick()
+        assertIconCenteredOnBannerEdge()
         text(R.string.label_title).performTextReplacement(title)
         icon(R.string.appearance_banner).performScrollTo().performClick()
         text(R.string.color_blue).assertIsSelected()
@@ -82,6 +90,7 @@ class RoutineJourneyTest {
         ui.onNode(hasSetTextAction()).performTextReplacement("bici")
         ui.onNodeWithText(english.getString(R.string.icon_music)).assertDoesNotExist()
         text(R.string.icon_bike).performClick()
+        assertIconCenteredOnBannerEdge()
         icon(R.string.action_save).performClick()
         val options = hasContentDescription(english.getString(R.string.routine_options, title))
         waitFor(options).performClick()
@@ -154,6 +163,7 @@ class RoutineJourneyTest {
             val preview = frame[frame.width / 2, frame.height / 2]
             assertTrue(preview.red > 0.9f && preview.green < 0.1f)
             icon(R.string.crop_apply).performClick()
+            assertIconCenteredOnBannerEdge()
             waitFor(hasContentDescription(english.getString(R.string.action_save)) and isEnabled()).performClick()
             val options = hasContentDescription(english.getString(R.string.routine_options, title))
             waitFor(options)

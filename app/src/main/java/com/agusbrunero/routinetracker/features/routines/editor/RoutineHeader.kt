@@ -51,7 +51,10 @@ internal fun RoutineHeader(
     val choice = icon?.let { iconCatalog.getValue(it) }
     val currentIcon = choice?.let { stringResource(it.label) }
     val colors = MaterialTheme.colorScheme
-    Box(modifier.fillMaxWidth().wrapContentWidth().widthIn(max = Dimensions.bannerMaxWidth)) {
+    Box(
+        modifier.fillMaxWidth().wrapContentWidth().widthIn(max = Dimensions.bannerMaxWidth),
+        contentAlignment = Alignment.BottomCenter
+    ) {
         ActionTooltip(bannerLabel, Modifier.padding(bottom = Dimensions.bannerIconDiameter / 2)) {
             Box(
                 Modifier
@@ -72,7 +75,7 @@ internal fun RoutineHeader(
                 )
             }
         }
-        ActionTooltip(iconLabel, Modifier.align(Alignment.BottomCenter)) {
+        ActionTooltip(iconLabel) {
             Box(
                 Modifier.size(Dimensions.bannerIconDiameter)
                     .background(colors.background, CircleShape).padding(Dimensions.bannerIconRing)
